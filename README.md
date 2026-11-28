@@ -62,7 +62,6 @@ I wrote this plugin because there are currently no tools that meet all of the fo
   - it works equally well on Linux, macOS and Windows
   - imo has the best font rendering and functional animations
   - there's no need for a terminal app since we're using Neovim's terminal emulator
-- Statusline and (especially) tabline plugins are highly recommended (e.g. [lualine](https://github.com/nvim-lualine/lualine.nvim))
 - [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) or [mini.pick](https://github.com/nvim-mini/mini.nvim) is optional and required only for the SSH picker
 
 ## Installation
@@ -159,8 +158,11 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
   -- Prefix used by most default keymaps (also see the keymap tables above)
   leader = '<leader><leader>',
 
-  -- Disable the plugin's default keymaps
+  -- Whether to use the default keymaps
   default_keymaps_enabled = true,
+
+  -- Whether to use the default statusline and tabline (via lualine)
+  lualine_enabled = true,
 
   -- Callback invoked when the active tab changes
   on_tab_changed = nil,
@@ -192,14 +194,14 @@ Workspaces group related tabs, similar to sessions in tmux or Kitty. Each worksp
 
 ### Tabline integration
 
-Use these functions to add workspace and tab labels to a statusline or tabline:
+The default Lualine setup displays workspaces and tabs in the tabline, while the CWD and Git branch are displayed in the statusline. Set `lualine_enabled = false` to disable it and configure your own statusline/tabline.
+
+Use these functions to add workspace and tab labels to a custom statusline or tabline:
 
 - `require('tabnv.workspace').tabline_workspaces()` returns formatted workspace labels.
-- `require('tabnv.workspace').tabline_tabs()` returns formatted tabs for the active workspace. The active tab uses `TabLineSel` highlighting.
+- `require('tabnv.workspace').tabline_tabs()` returns formatted tabs for the active workspace.
 
 With shell integration, terminal tabs show a process icon while a command is running (OSC 133). Apps that report progress with OSC 9;4 show an agent icon. The same activity indicators appear on workspace labels, and a single-tab label is shown while activity is present.
-
-[Here's an example using Lualine](https://github.com/thiru/dotfiles/blob/master/.config/nvim/plugin/lualine.lua).
 
 ## Terminal integration
 

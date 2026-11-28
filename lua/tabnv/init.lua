@@ -20,6 +20,10 @@ function M.setup(config)
   core.setup(merged_config)
   ssh.setup(merged_config)
 
+  if merged_config.lualine_enabled then
+    require('tabnv.lualine').setup()
+  end
+
   if vim.g.tabnv_auto_start_cmd ~= nil and #vim.g.tabnv_auto_start_cmd > 0 then
     u.with_timer(100, function()
       vim.schedule(function()

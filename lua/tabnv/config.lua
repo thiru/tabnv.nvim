@@ -5,6 +5,7 @@ local M = {}
 ---@class tabnv.Config
 ---@field leader string? Most keybinds will be prefixed with this key sequence.
 ---@field default_keymaps_enabled boolean? Whether to define the plugin's default keybinds.
+---@field lualine_enabled boolean? Whether to enable the default Lualine tabline and statusline.
 ---@field neovide_term_opacity number? Optional opacity to use for terminal tabs if running within Neovide.
 ---@field neovide_non_term_opacity number? Optional opacity to use for non-terminal tabs if running within Neovide.
 ---@field on_tab_changed function? If specified, this function will be called when the tab changes. It takes one parameter which indicates whether the current tab is a terminal mode tab.
@@ -18,6 +19,7 @@ local M = {}
 M.config = {
   leader = '<leader><leader>',
   default_keymaps_enabled = true,
+  lualine_enabled = true,
   neovide_term_opacity = nil,
   neovide_non_term_opacity = nil,
   on_tab_changed = nil,
