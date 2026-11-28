@@ -1,4 +1,4 @@
---- Picker module for SSH connections using telescope.nvim.
+--- Picker module for SSH connections using telescope.nvim or mini.pick.
 
 local M = {}
 
@@ -34,15 +34,21 @@ M.picker = function(opts)
   M.selected_host = ''
 
   local has_telescope = pcall(require, 'telescope.actions.state')
-
   if has_telescope then
     M.picker_telescope(opts)
-  else
-    vim.notify(
-      'SSH picker requires telescope.nvim. Install it to use the SSH picker.',
-      vim.log.levels.ERROR
-    )
+    return
   end
+
+  local has_mini_pick = pcall(require, 'mini.pick')
+  if has_mini_pick then
+    M.picker_mini_pick(opts)
+    return
+  end
+
+  vim.notify(
+    'SSH picker requires telescope.nvim or mini.pick. Install one to use the SSH picker.',
+    vim.log.levels.ERROR
+  )
 end
 
 M.picker_telescope = function(opts)
@@ -90,6 +96,39 @@ M.picker_telescope = function(opts)
       end,
     })
     :find()
+end
+
+M.picker_mini_pick = function(_)
+  local mini_pick = require('mini.pick')
+  local choose = function(target)
+    return function()
+      local matches = mini_pick.get_picker_matches()
+      local host = matches and matches.current
+      if not host then return false end
+
+      M.selected_host = host
+      vim.schedule(function() M.on_picker_action(target) end)
+      return true
+    end
+  end
+
+  mini_pick.start({
+    source = {
+      name = 'SSH Picker',
+      items = ssh_parser.parse_hosts(),
+    },
+    mappings = {
+      choose = '',
+      choose_in_tabpage = '',
+      choose_in_split = '',
+      choose_in_vsplit = '',
+      choose_marked = '',
+      ssh_choose = { char = '<CR>', func = choose('this') },
+      ssh_choose_in_tabpage = { char = '<C-t>', func = choose('tab') },
+      ssh_choose_in_split = { char = '<C-s>', func = choose('split') },
+      ssh_choose_in_vsplit = { char = '<C-v>', func = choose('vsplit') },
+    },
+  })
 end
 
 return M
