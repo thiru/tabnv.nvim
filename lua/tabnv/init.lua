@@ -35,7 +35,14 @@ function M.setup(config)
           callback = function(close_args)
             if close_args.buf ~= terminal_buf then return end
             vim.api.nvim_del_autocmd(close_autocmd)
-            vim.schedule(function() vim.cmd('qa!') end)
+            local status = vim.v.event.status
+            vim.schedule(function()
+              if status == 0 then
+                vim.cmd('qa!')
+              else
+                vim.cmd('cquit ' .. math.max(status, 1))
+              end
+            end)
           end,
         })
         u.with_timer(500, function()
