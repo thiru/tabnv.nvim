@@ -24,12 +24,32 @@ function M.setup(config)
     require('tabnv.lualine').setup()
   end
 
-  if vim.g.tabnv_auto_start_cmd ~= nil and #vim.g.tabnv_auto_start_cmd > 0 then
-    u.with_timer(100, function()
-      vim.schedule(function()
-        vim.fn.feedkeys(vim.g.tabnv_auto_start_cmd .. '\r\n')
-      end)
-    end)
+  local auto_start_cmd = vim.g.tabnv_auto_start_cmd
+  if auto_start_cmd ~= nil and #auto_start_cmd > 0 then
+    vim.api.nvim_create_autocmd('TermOpen', {
+      once = true,
+      callback = function(args)
+        local terminal_buf = args.buf
+        local close_autocmd
+        close_autocmd = vim.api.nvim_create_autocmd('TermClose', {
+          callback = function(close_args)
+            if close_args.buf ~= terminal_buf then return end
+            vim.api.nvim_del_autocmd(close_autocmd)
+            vim.schedule(function() vim.cmd('qa!') end)
+          end,
+        })
+        u.with_timer(500, function()
+          vim.schedule(function()
+            if not vim.api.nvim_buf_is_valid(args.buf) then return end
+            local job_id = vim.b[args.buf].terminal_job_id
+            if type(job_id) == 'number' then
+              vim.api.nvim_chan_send(job_id, auto_start_cmd .. '; exit\r')
+            end
+          end)
+        end)
+      end,
+      group = vim.api.nvim_create_augroup('tabnv_auto_start', { clear = true }),
+    })
   end
 
   return merged_config
