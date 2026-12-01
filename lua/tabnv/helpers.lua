@@ -20,25 +20,11 @@ function M.create_centred_float_win()
   return win, buf
 end
 
---- Create a nested Neovim instance with tabnv in terminal mode.
+--- Create a terminal in a centred floating window.
 function M.new_float_term()
-  local _, buf = M.create_centred_float_win()
-
-  local job = vim.fn.jobstart({ 'nvim', '+TabnvStart' }, {
-    term = true,
-    on_exit = function()
-      -- Remove the finished terminal buffer so its exit prompt is not shown.
-      vim.schedule(function()
-        if vim.api.nvim_buf_is_valid(buf) then
-          pcall(vim.api.nvim_buf_delete, buf, { force = true })
-        end
-      end)
-    end,
-  })
-
-  if job > 0 then
-    vim.cmd.startinsert()
-  end
+  M.create_centred_float_win()
+  vim.cmd.terminal()
+  vim.cmd.startinsert()
 end
 
 return M
