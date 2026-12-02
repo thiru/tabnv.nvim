@@ -130,7 +130,7 @@ The default keymap leader is `<leader><leader>` (your configured leader key pres
 | `<leader>p` | Set a window-title prefix |
 | `<leader>s` | Open the SSH picker |
 | `<leader>q` | Close the current tab, or quit if it is the last |
-| `<leader>Q` | Close the current tab without saving, or quit if it is the last |
+| `<leader>Q` | Forceful exit (ignore unsaved changes) |
 
 #### Workspaces and navigation
 

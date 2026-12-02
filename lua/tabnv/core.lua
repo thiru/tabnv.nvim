@@ -436,14 +436,8 @@ function M.set_keybinds()
     end
   end, { desc = 'Close tab (exit if last)' })
 
-  -- Close tab (ignore unsaved changes)
-  vim.keymap.set('n', M.config.leader .. 'Q', function()
-    if #vim.api.nvim_list_tabpages() <= 1 then
-      vim.cmd('quitall!')
-    else
-      vim.cmd('tabclose!')
-    end
-  end, { desc = 'Close tab (ignore unsaved changes)' })
+  -- Forceful exit
+  vim.keymap.set('n', M.config.leader .. 'Q', '<CMD>qa!<CR>', { desc = 'Forceful exit (ignore unsaved changes)' })
 end
 
 return M
