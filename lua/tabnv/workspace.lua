@@ -20,7 +20,14 @@ local function cwd_name(path)
 end
 
 local function new_workspace(id)
-  return { id = id, name = cwd_name(), has_custom_name = false, tabs = {}, recent_tabs = {} }
+  return {
+    id = id,
+    name = cwd_name(),
+    has_custom_name = false,
+    first_tab = nil,
+    tabs = {},
+    recent_tabs = {},
+  }
 end
 
 local function remember_active_tab(workspace, tab)
@@ -38,9 +45,15 @@ local function remember_active_tab(workspace, tab)
   workspace.last_active_tab = tab
 end
 
-local function update_workspace_name(workspace, path)
-  if workspace and not workspace.has_custom_name then
-    workspace.name = cwd_name(path)
+local function update_workspace_name(workspace, tab)
+  if not workspace or workspace.has_custom_name then
+    return
+  end
+
+  workspace.first_tab = workspace.first_tab or tab
+  if workspace.first_tab and vim.api.nvim_tabpage_is_valid(workspace.first_tab) then
+    local tabnr = vim.api.nvim_tabpage_get_number(workspace.first_tab)
+    workspace.name = cwd_name(vim.fn.getcwd(-1, tabnr))
   end
 end
 
@@ -230,7 +243,7 @@ function M.setup(config)
 
       if M.state.active_workspace then
         remember_active_tab(M.state.active_workspace, curr_tab)
-        update_workspace_name(M.state.active_workspace)
+        update_workspace_name(M.state.active_workspace, curr_tab)
       end
 
       M.recompute_tabline_workspaces()
@@ -394,6 +407,9 @@ function M.recompute_tabline_tabs()
           display_name =
             u.replace_home_with_tilde(vim.fn.getcwd(-1, vim.api.nvim_tabpage_get_number(tab)))
         end
+        if display_name == workspace.name then
+          display_name = ''
+        end
         local icon = u.is_terminal_tab(tab) and icons.terminal_tab or icons.regular_tab
         local indicator = agent_active and (icons.agent_running .. ' ')
           or (process_active and (icons.process_active .. ' '))
@@ -532,6 +548,7 @@ function M.add_tab_to_workspace()
 
   table.insert(tabs, insert_pos, new_tab)
   remember_active_tab(workspace, new_tab)
+  update_workspace_name(workspace, new_tab)
 end
 
 function M.remove_tab_from_workspace()
@@ -847,6 +864,7 @@ function M.move_tab_to_workspace(target_ws_idx)
     end
   end
   table.insert(target_ws.tabs, insert_pos, curr_tab)
+  update_workspace_name(target_ws, curr_tab)
 
   -- remember the source workspace so `<C-`>` can return to it, but only if it
   -- still exists (don't leave a dangling reference to an emptied workspace)
