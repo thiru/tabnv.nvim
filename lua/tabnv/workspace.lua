@@ -2,6 +2,7 @@ local u = require('tabnv.utils')
 
 local icons = {
   process_running = '◉',
+  process_active = '⚙',
   agent_running = '✦',
   terminal_tab = ' ',
   regular_tab = '󰈙 ',
@@ -319,9 +320,27 @@ local function tab_has_running_process(tab)
   return false
 end
 
+local function tab_has_active_process(tab)
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.b[bufnr].tabnv_osc133_start_tab == tab and vim.b[bufnr].tabnv_output_active then
+      return true
+    end
+  end
+  return false
+end
+
 local function workspace_has_running_process(workspace)
   for _, tab in ipairs(workspace.tabs or {}) do
     if vim.api.nvim_tabpage_is_valid(tab) and tab_has_running_process(tab) then
+      return true
+    end
+  end
+  return false
+end
+
+local function workspace_has_active_process(workspace)
+  for _, tab in ipairs(workspace.tabs or {}) do
+    if vim.api.nvim_tabpage_is_valid(tab) and tab_has_active_process(tab) then
       return true
     end
   end
@@ -364,6 +383,7 @@ function M.recompute_tabline_tabs()
     if vim.api.nvim_tabpage_is_valid(tab) then
       valid_tab_count = valid_tab_count + 1
       local running = tab_has_running_process(tab)
+      local process_active = tab_has_active_process(tab)
       local agent_active = tab_has_agent_activity(tab)
       has_running_activity = has_running_activity or running or agent_active
       local ok, name = pcall(u.get_tab_name, tab)
@@ -376,6 +396,7 @@ function M.recompute_tabline_tabs()
         end
         local icon = u.is_terminal_tab(tab) and icons.terminal_tab or icons.regular_tab
         local indicator = agent_active and (icons.agent_running .. ' ')
+          or (process_active and (icons.process_active .. ' '))
           or (running and (icons.process_running .. ' ') or '')
         local label = string.format(
           '%s %s %s%s %%*',
@@ -418,6 +439,8 @@ function M.recompute_tabline_workspaces()
     local indicator = ''
     if workspace_has_agent_activity(workspace) then
       indicator = ' ' .. icons.agent_running
+    elseif workspace_has_active_process(workspace) then
+      indicator = ' ' .. icons.process_active
     elseif workspace_has_running_process(workspace) then
       indicator = ' ' .. icons.process_running
     end

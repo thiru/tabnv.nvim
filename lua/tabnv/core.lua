@@ -4,6 +4,7 @@ local M = {
   state = { nvim_focused = true },
 }
 
+local output_activity = require('tabnv.output_activity')
 local h = require('tabnv.helpers')
 local u = require('tabnv.utils')
 local ws = require('tabnv.workspace')
@@ -123,7 +124,10 @@ function M.create_autocmds()
   })
 
   vim.api.nvim_create_autocmd({ 'BufWipeout', 'TabClosed' }, {
-    callback = function()
+    callback = function(ev)
+      if ev.event == 'BufWipeout' then
+        output_activity.clear(ev.buf)
+      end
       vim.schedule(M.update_process_indicator)
     end,
     group = vim.api.nvim_create_augroup('tabnv_process_cleanup', { clear = true }),
@@ -158,8 +162,9 @@ function M.create_autocmds()
 
   -- Avoid 'modifiable is off' message and allow terminal to be editable
   vim.api.nvim_create_autocmd('TermOpen', {
-    callback = function()
+    callback = function(ev)
       vim.opt_local.modifiable = true
+      output_activity.attach(ev.buf, M.update_process_indicator)
     end,
     group = vim.api.nvim_create_augroup('tabnv_termopen', { clear = true }),
   })
@@ -225,6 +230,8 @@ function M.create_autocmds()
       if marker == 'C' then
         -- Command starting: remember which tab triggered it, so its completion
         -- can be compared against the tab the user is now in
+        output_activity.attach(ev.buf, M.update_process_indicator)
+        output_activity.clear(ev.buf)
         local start_tab = vim.api.nvim_get_current_tabpage()
         vim.b[ev.buf].tabnv_osc133_start_tab = start_tab
 
@@ -291,6 +298,7 @@ function M.handle_process_complete(bufnr, exit_code, cmd)
   end
   vim.b[bufnr].tabnv_osc133_start_tab = nil
   vim.b[bufnr].tabnv_osc94_active = nil
+  output_activity.clear(bufnr)
   M.update_process_indicator()
 
   local start_tab_valid = start_tab and vim.api.nvim_tabpage_is_valid(start_tab)
