@@ -750,6 +750,10 @@ function M.go_to_workspace_by_index(idx)
     M.state.active_workspace = new_workspace
     workspaces[idx] = new_workspace
     vim.cmd('tabnew')
+    local home = vim.uv.os_homedir()
+    if home then
+      vim.cmd('tcd ' .. vim.fn.fnameescape(home))
+    end
   end
 end
 
