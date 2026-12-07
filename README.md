@@ -62,7 +62,6 @@ I wrote this plugin because there are currently no tools that meet all of the fo
   - it works equally well on Linux, macOS and Windows
   - imo has the best font rendering and functional animations
   - there's no need for a terminal app since we're using Neovim's terminal emulator
-- [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) or [mini.pick](https://github.com/nvim-mini/mini.nvim) is optional and required only for the SSH picker
 
 ## Installation
 
@@ -216,12 +215,7 @@ With shell integration, terminal tabs show a process icon while a command is run
 
 ## SSH picker
 
-The picker reads `~/.ssh/config` and `~/.ssh/known_hosts`. Open it with `<leader>s` or `:TabnvSshPicker`. It supports Telescope and `mini.pick`; Telescope is used when both are installed.
-
-- `<CR>` opens the connection in the current buffer.
-- `<C-t>` opens it in a new tab.
-- `<C-s>` opens it in a horizontal split.
-- `<C-v>` opens it in a vertical split.
+The picker reads `~/.ssh/config` and `~/.ssh/known_hosts`. Open it with `<leader>s` or `:TabnvSshPicker`. After choosing a host, choose where to open the connection: the current buffer, a new tab, or a horizontal or vertical split.
 
 ### Reconnect and password handling
 
