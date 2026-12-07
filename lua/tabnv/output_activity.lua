@@ -8,7 +8,7 @@ local M = {
   timers = {},
 }
 
-local TIMEOUT_MS = 1000
+local TIMEOUT_MS = 2000
 
 local function stop_timer(bufnr)
   local timer = M.timers[bufnr]
