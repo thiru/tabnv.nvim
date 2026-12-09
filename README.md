@@ -154,6 +154,17 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
   neovide_term_opacity = nil,
   neovide_non_term_opacity = nil,
 
+  -- Each true flag applies its terminal tweak; false leaves that option unchanged.
+  terminal_options = {
+    dark_background = false,
+    hide_cursorline = true,
+    reset_scrolloff = true,
+    hide_number = true,
+    hide_relativenumber = true,
+    hide_signcolumn = true,
+    show_title = true,
+  },
+
   -- Prefix used by most default keymaps (also see the keymap tables above)
   leader = '<leader><leader>',
 

@@ -10,6 +10,16 @@ local u = require('tabnv.utils')
 local ws = require('tabnv.workspace')
 local notifications = require('tabnv.notifications')
 
+local terminal_option_settings = {
+  dark_background = { option = 'background', value = 'dark' },
+  hide_cursorline = { option = 'cursorline', value = false },
+  reset_scrolloff = { option = 'scrolloff', value = 0 },
+  hide_number = { option = 'number', value = false },
+  hide_relativenumber = { option = 'relativenumber', value = false },
+  hide_signcolumn = { option = 'signcolumn', value = 'no' },
+  show_title = { option = 'title', value = true },
+}
+
 local function notify_os(msg)
   if M.config.os_notifications and not M.state.nvim_focused then
     notifications.send('Tabnv - Neovim', msg)
@@ -20,7 +30,6 @@ end
 ---@param config tabnv.Config
 function M.setup(config)
   M.config = config
-  M.save_original_opts()
   M.set_keybinds()
   M.create_usercmds()
   M.create_autocmds()
@@ -33,27 +42,27 @@ function M.update_process_indicator()
   vim.cmd('redrawtabline')
 end
 
-function M.save_original_opts()
-  M.state.original_opts = {
-    background = vim.opt.background:get(),
-    cursorline = vim.opt.cursorline:get(),
-    number = vim.opt.number:get(),
-    relativenumber = vim.opt.relativenumber:get(),
-    scrolloff = vim.opt.scrolloff:get(),
-    signcolumn = vim.opt.signcolumn:get(),
-    title = vim.opt.title:get(),
-  }
-end
-
 --- Set (subjectively) optimal settings for a good terminal experience.
 function M.set_term_opts()
-  vim.opt.background = 'dark'
-  vim.opt.cursorline = false
-  vim.opt.scrolloff = 0
-  vim.opt.number = false
-  vim.opt.relativenumber = false
-  vim.opt.signcolumn = 'no'
-  vim.opt.title = true
+  local terminal_options = M.config.terminal_options or {}
+
+  -- Capture the baseline only once. Terminal windows retain their local option
+  -- values after leaving, so recapturing on every entry could save our own
+  -- terminal tweaks as the values to restore next time.
+  if not M.state.original_term_opts then
+    M.state.original_term_opts = {}
+    for key, setting in pairs(terminal_option_settings) do
+      if terminal_options[key] then
+        M.state.original_term_opts[setting.option] = vim.opt[setting.option]:get()
+      end
+    end
+  end
+
+  for key, setting in pairs(terminal_option_settings) do
+    if terminal_options[key] then
+      vim.opt[setting.option] = setting.value
+    end
+  end
 
   if M.config.neovide_term_opacity and vim.g.neovide then
     vim.g.neovide_opacity = M.config.neovide_term_opacity
@@ -64,13 +73,9 @@ end
 
 -- Undo options set in `M.set_term_opts`.
 function M.unset_term_opts()
-  vim.opt.background = M.state.original_opts.background
-  vim.opt.cursorline = M.state.original_opts.cursorline
-  vim.opt.scrolloff = M.state.original_opts.scrolloff
-  vim.opt.number = M.state.original_opts.number
-  vim.opt.relativenumber = M.state.original_opts.relativenumber
-  vim.opt.signcolumn = M.state.original_opts.signcolumn
-  vim.opt.title = M.state.original_opts.title
+  for option, value in pairs(M.state.original_term_opts or {}) do
+    vim.opt[option] = value
+  end
 
   if M.config.neovide_non_term_opacity and vim.g.neovide then
     vim.g.neovide_opacity = M.config.neovide_non_term_opacity
