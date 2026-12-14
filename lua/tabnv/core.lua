@@ -245,7 +245,7 @@ function M.create_autocmds()
         vim.b[ev.buf].tabnv_osc133_cmdline = nil
         local encoded = seq:match('cmdline_url=([^;]*)')
         if encoded then
-          local cmd = vim.uri_decode(encoded):gsub('%s+$', '')
+          local cmd = vim.uri.decode(encoded):gsub('%s+$', '')
           if #cmd > 0 then
             vim.b[ev.buf].tabnv_osc133_cmdline = cmd
 

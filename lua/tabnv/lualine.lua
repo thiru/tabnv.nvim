@@ -67,7 +67,7 @@ local function update_terminal_name_from_osc7(ev, lualine)
     return
   end
 
-  local ok, cwd = pcall(vim.uri_to_fname, 'file://' .. path)
+  local ok, cwd = pcall(vim.uri.to_fname, 'file://' .. path)
   if not ok or vim.fn.isdirectory(cwd) ~= 1 then
     return
   end
