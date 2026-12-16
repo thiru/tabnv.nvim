@@ -42,6 +42,22 @@ local function terminal_tabs(bufnr)
   return tabs
 end
 
+local function terminal_tab_for_buffer(bufnr)
+  local owner = vim.b[bufnr].tabnv_tabpage
+  if type(owner) == 'number' and vim.api.nvim_tabpage_is_valid(owner) then
+    return owner
+  end
+
+  local tabs = terminal_tabs(bufnr)
+  local current = vim.api.nvim_get_current_tabpage()
+  for _, tab in ipairs(tabs) do
+    if tab == current then
+      return tab
+    end
+  end
+  return tabs[1]
+end
+
 local function apply_terminal_dir(tab, dir)
   if not vim.api.nvim_tabpage_is_valid(tab) then
     return
@@ -254,11 +270,11 @@ function M.create_autocmds()
       -- FinalTerm/FTCS (OSC 133) shell integration markers
       local marker = seq:match('^\027]133;(%a)')
       if marker == 'C' then
-        -- Command starting: remember which tab triggered it, so its completion
-        -- can be compared against the tab the user is now in
+        -- Command starting: associate activity with the tab containing this
+        -- terminal, not whichever tab happens to be selected when OSC is handled.
         output_activity.attach(ev.buf, M.update_process_indicator)
         output_activity.clear(ev.buf)
-        local start_tab = vim.api.nvim_get_current_tabpage()
+        local start_tab = terminal_tab_for_buffer(ev.buf)
         vim.b[ev.buf].tabnv_osc133_start_tab = start_tab
 
         -- The marker may report the command line (percent-encoded) via cmdline_url:
@@ -272,7 +288,9 @@ function M.create_autocmds()
 
             -- Store the command name separately so the original tab name is
             -- preserved while the command is running.
-            u.set_tab_name(cmd, start_tab, true, M.config.tab_name_as_command_max_length)
+            if start_tab then
+              u.set_tab_name(cmd, start_tab, true, M.config.tab_name_as_command_max_length)
+            end
           end
         end
         M.update_process_indicator()
