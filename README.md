@@ -102,7 +102,7 @@ To run a command automatically when the terminal starts:
 nvim +TabnvStart --cmd 'lua vim.g.tabnv_auto_start_cmd = "htop"'
 ```
 
-The default keymap leader is `<leader><leader>` (your configured leader key pressed twice). Set `leader` in the configuration to change it.
+The configured keymap prefix is `leader`, which defaults to `<leader><leader>` (your Neovim leader key pressed twice). In the tables below, `<leader>` is shorthand for that configured prefix, so `<leader>t` means `<leader><leader>t` by default.
 
 ### Default keymaps
 
@@ -136,7 +136,7 @@ The default keymap leader is `<leader><leader>` (your configured leader key pres
 | Keymap | Action |
 | --- | --- |
 | `<C-h>` / `<C-l>` | Previous / next tab in the current workspace |
-| `<leader>1`…`<leader>0` | Go to tab 1–10 in the current workspace |
+| `<leader>g1`…`<leader>g0` | Go to tab 1–10 in the current workspace |
 | `<C-,>` / `<C-.>` | Previous / next workspace |
 | ``<C-`>`` | Return to the last active workspace |
 | `<C-1>`…`<C-0>` | Go to workspace 1–10 |
@@ -157,6 +157,7 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
   default_keymaps_enabled = true,
 
   -- Whether to use the default statusline and tabline (via lualine)
+  -- NOTE: Lualine will be automatically installed via vim.pack if not already present
   lualine_enabled = true,
 
   -- Window-local tweaks applied when terminal buffers open
