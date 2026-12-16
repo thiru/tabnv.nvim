@@ -15,10 +15,20 @@ M.parse_ssh_config = function()
     return hosts
   end
 
-  for _, line in pairs(vim.fn.readfile(source_file)) do
-    local match = string.match(line, '^%s*Host%s+(.+)%s*$')
-    if match and match ~= '*' then
-      table.insert(hosts, match)
+  local seen = {}
+  for _, line in ipairs(vim.fn.readfile(source_file)) do
+    local match = line:match('^%s*[Hh][Oo][Ss][Tt]%s+(.+)$')
+    if match then
+      -- OpenSSH allows comments after whitespace on a directive line.
+      match = vim.trim(match:gsub('%s+#.*$', ''))
+      for _, host in ipairs(vim.split(match, '%s+')) do
+        -- Wildcards and negated patterns are matching rules, not connectable
+        -- aliases; don't offer them as picker entries.
+        if host ~= '' and host:sub(1, 1) ~= '!' and not host:find('[%*%?]') and not seen[host] then
+          seen[host] = true
+          table.insert(hosts, host)
+        end
+      end
     end
   end
 

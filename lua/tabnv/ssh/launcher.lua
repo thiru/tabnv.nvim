@@ -55,36 +55,73 @@ M.ssh_pwd_reinject = function(bufnr)
   end
 end
 
---- Get the appropriate shell command to start an SSH connection based on whether the user would
---- like to make use of the auto-reconnect option.
----@param host string The hostname
----@param bufnr string The respective buffer number
----@return string cmd A posix-compliant shell command
+--- Get argv for starting an SSH connection, optionally wrapped in a POSIX reconnect loop.
+---@param host string The hostname or SSH config alias
+---@param bufnr number The respective buffer number
+---@return string[] argv Command and arguments for `jobstart`
 M.get_ssh_cmd = function(host, bufnr)
-  local cmd = 'ssh "' .. host .. '"'
-
-  if M.config.auto_reconnect then
-    local ssh_cmd_nested = "(ssh '" .. host .. "' || true)"
-    local confirm_msg = "'Press ENTER to reconnect to " .. host .. " (CTRL-C to cancel) '"
-    local nvim_server_name = vim.v.servername:gsub('\\', '\\\\')
-    cmd = ' sh -c "'
-      .. 'while true;'
-      .. ' do '
-      .. ssh_cmd_nested
-      .. ';'
-      .. ' printf '
-      .. confirm_msg
-      .. ';'
-      .. ' read -r dummy </dev/tty;'
-      .. (M.config.password_detection.enabled and " nvim --server '" .. nvim_server_name .. "' --remote-expr 'execute(\\\"TabnvSshPwdReinject " .. bufnr .. '\\")\';' or '')
-      .. ' done"'
+  if not M.config.auto_reconnect then
+    return { 'ssh', host }
   end
 
-  return cmd
+  -- Pass user/config-derived values as positional arguments instead of embedding
+  -- them in shell source. This keeps aliases and server names from being parsed
+  -- as shell syntax.
+  local script = [[
+while :; do
+  ssh "$1" || :
+  printf '%s' "Press ENTER to reconnect to $1 (CTRL-C to cancel) "
+  IFS= read -r dummy </dev/tty || exit
+  if [ "$4" = "1" ]; then
+    nvim --server "$2" --remote-expr "execute('TabnvSshPwdReinject $3')" || :
+  fi
+done
+]]
+
+  return {
+    'sh',
+    '-c',
+    script,
+    'tabnv-ssh',
+    host,
+    vim.v.servername,
+    tostring(bufnr),
+    M.config.password_detection.enabled and '1' or '0',
+  }
+end
+
+local function prompt_for_password(bufnr, buffer_cache, chan_id)
+  if buffer_cache.password_prompt_pending then
+    return
+  end
+  buffer_cache.password_prompt_pending = true
+
+  -- Job callbacks can run in a fast-event context. Schedule UI and channel
+  -- operations so inputsecret and chansend run from Neovim's main loop.
+  vim.schedule(function()
+    if M.state.buffers[bufnr] ~= buffer_cache or not vim.api.nvim_buf_is_valid(bufnr) then
+      buffer_cache.password_prompt_pending = nil
+      return
+    end
+
+    local prompt = 'Enter password for ' .. buffer_cache.host .. ': '
+    local ok, password = pcall(
+      vim.fn.inputsecret,
+      prompt,
+      M.state.pwds[buffer_cache.host] or ''
+    )
+    buffer_cache.password_prompt_pending = nil
+    if not ok or type(password) ~= 'string' or password == '' then
+      return
+    end
+
+    M.state.pwds[buffer_cache.host] = password
+    pcall(vim.api.nvim_chan_send, chan_id, password .. '\n')
+  end)
 end
 
 --- Create a stdout callback for a specific terminal buffer.
---- Reads each line of stdout to prompt and inject SSH passwords.
+--- Reads each line of stdout to detect and schedule SSH password prompts.
 ---@param bufnr number The buffer number to track
 ---@return fun(chan_id: number, data: string[], name: string)
 M.create_stdout_callback = function(bufnr)
@@ -94,22 +131,17 @@ M.create_stdout_callback = function(bufnr)
       return
     end
 
-    local cached_pwd = (M.state.pwds[buffer_cache.host] or '')
     local max_stdout_lines_read = buffer_cache.stdout_line_count >= max_lines_detect
-
     if buffer_cache.reinject or not max_stdout_lines_read then
       for _, line in ipairs(data) do
         line = vim.trim(line)
         buffer_cache.stdout_line_count = buffer_cache.stdout_line_count + 1
-        for _, pattern in ipairs(M.config.password_detection.patterns) do
-          if line:find(pattern) then
-            local msg = 'Enter password for ' .. buffer_cache.host .. ': '
-            cached_pwd = (vim.fn.inputsecret(msg, cached_pwd) or '')
-            if #cached_pwd > 0 then
-              M.state.pwds[buffer_cache.host] = cached_pwd
-              vim.fn.chansend(chan_id, cached_pwd .. '\n')
+        if not buffer_cache.password_prompt_pending then
+          for _, pattern in ipairs(M.config.password_detection.patterns) do
+            if line:find(pattern) then
+              prompt_for_password(bufnr, buffer_cache, chan_id)
+              break
             end
-            break
           end
         end
       end
