@@ -150,21 +150,6 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
 
 ```lua
 {
-  -- Optional opacity for terminal and non-terminal tabs in Neovide
-  neovide_term_opacity = nil,
-  neovide_non_term_opacity = nil,
-
-  -- Each true flag applies its terminal tweak; false leaves that option unchanged.
-  terminal_options = {
-    dark_background = false,
-    hide_cursorline = true,
-    reset_scrolloff = true,
-    hide_number = true,
-    hide_relativenumber = true,
-    hide_signcolumn = true,
-    show_title = true,
-  },
-
   -- Prefix used by most default keymaps (also see the keymap tables above)
   leader = '<leader><leader>',
 
@@ -173,6 +158,15 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
 
   -- Whether to use the default statusline and tabline (via lualine)
   lualine_enabled = true,
+
+  -- Window-local tweaks applied when terminal buffers open
+  terminal_options = {
+    hide_cursorline = true,
+    reset_scrolloff = true,
+    hide_number = true,
+    hide_relativenumber = true,
+    hide_signcolumn = true,
+  },
 
   -- Callback invoked when the active tab changes
   on_tab_changed = nil,

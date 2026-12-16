@@ -10,12 +10,7 @@ local u = require('tabnv.utils')
 local ws = require('tabnv.workspace')
 local notifications = require('tabnv.notifications')
 
-local terminal_global_option_settings = {
-  dark_background = { option = 'background', value = 'dark' },
-  show_title = { option = 'title', value = true },
-}
-
-local terminal_window_option_settings = {
+local terminal_win_opts = {
   hide_cursorline = { option = 'cursorline', value = false },
   reset_scrolloff = { option = 'scrolloff', value = 0 },
   hide_number = { option = 'number', value = false },
@@ -45,51 +40,11 @@ function M.update_process_indicator()
   vim.cmd('redrawtabline')
 end
 
---- Set global settings for a good terminal experience.
-function M.set_term_opts()
-  local terminal_options = M.config.terminal_options or {}
-
-  -- Capture the baseline only once so tab switches never save our own tweaks
-  -- as the values to restore.
-  if not M.state.original_global_term_opts then
-    M.state.original_global_term_opts = {}
-    for key, setting in pairs(terminal_global_option_settings) do
-      if terminal_options[key] then
-        M.state.original_global_term_opts[setting.option] = vim.o[setting.option]
-      end
-    end
-  end
-
-  for key, setting in pairs(terminal_global_option_settings) do
-    if terminal_options[key] then
-      vim.o[setting.option] = setting.value
-    end
-  end
-
-  if M.config.neovide_term_opacity and vim.g.neovide then
-    vim.g.neovide_opacity = M.config.neovide_term_opacity
-  end
-
-  M.state.is_term_tab = true
-end
-
--- Undo global settings set in `M.set_term_opts`.
-function M.unset_term_opts()
-  for option, value in pairs(M.state.original_global_term_opts or {}) do
-    vim.o[option] = value
-  end
-
-  if M.config.neovide_non_term_opacity and vim.g.neovide then
-    vim.g.neovide_opacity = M.config.neovide_non_term_opacity
-  end
-
-  M.state.is_term_tab = false
-end
-
 --- Create user commands.
 function M.create_usercmds()
   vim.api.nvim_create_user_command('TabnvStart', function()
-    M.set_term_opts()
+    u.set_terminal_tab_var()
+    M.state.is_term_tab = true
     vim.cmd.terminal()
     vim.cmd.startinsert()
   end, {})
@@ -145,22 +100,9 @@ function M.create_autocmds()
       ws.update_window_title()
 
       vim.schedule(function()
-        -- Terminal Tab
-        if u.is_terminal_buf() then
-          if M.config.on_tab_changed then
-            M.config.on_tab_changed(true)
-          end
-          if not M.state.is_term_tab then
-            M.set_term_opts()
-          end
-        -- Non-Terminal Tab
-        else
-          if M.config.on_tab_changed then
-            M.config.on_tab_changed(false)
-          end
-          if M.state.is_term_tab then
-            M.unset_term_opts()
-          end
+        M.state.is_term_tab = u.is_terminal_buf()
+        if M.config.on_tab_changed then
+          M.config.on_tab_changed(M.state.is_term_tab)
         end
       end)
     end,
@@ -175,7 +117,7 @@ function M.create_autocmds()
       local win = vim.api.nvim_get_current_win()
       local terminal_options = M.config.terminal_options or {}
       if vim.api.nvim_win_get_buf(win) == ev.buf then
-        for key, setting in pairs(terminal_window_option_settings) do
+        for key, setting in pairs(terminal_win_opts) do
           if terminal_options[key] then
             vim.wo[win][setting.option] = setting.value
           end
@@ -359,7 +301,7 @@ end
 function M.new_tab()
   vim.cmd('tabnew')
   u.set_terminal_tab_var()
-  M.set_term_opts()
+  M.state.is_term_tab = true
   vim.cmd.terminal()
   vim.cmd.startinsert()
   ws.recompute_tabline_tabs()
