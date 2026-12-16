@@ -18,6 +18,63 @@ local terminal_win_opts = {
   hide_signcolumn = { option = 'signcolumn', value = 'no' },
 }
 
+local function terminal_tabs(bufnr)
+  local tabs, seen = {}, {}
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.api.nvim_win_get_buf(win) == bufnr then
+      local tab = vim.api.nvim_win_get_tabpage(win)
+      if not seen[tab] then
+        seen[tab] = true
+        table.insert(tabs, tab)
+      end
+    end
+  end
+
+  -- A terminal may be hidden after reporting its cwd. Keep its last owning tab
+  -- so the directory can still be applied to that tab.
+  if #tabs == 0 then
+    local tab = vim.b[bufnr].tabnv_tabpage
+    if type(tab) == 'number' and vim.api.nvim_tabpage_is_valid(tab) then
+      table.insert(tabs, tab)
+    end
+  end
+
+  return tabs
+end
+
+local function apply_terminal_dir(tab, dir)
+  if not vim.api.nvim_tabpage_is_valid(tab) then
+    return
+  end
+
+  vim.api.nvim_tabpage_set_var(tab, 'tab_dir', vim.fn.fnamemodify(dir, ':t'))
+  local wins = vim.api.nvim_tabpage_list_wins(tab)
+  if #wins > 0 then
+    pcall(vim.api.nvim_win_call, wins[1], function()
+      vim.cmd('tcd ' .. vim.fn.fnameescape(dir))
+    end)
+  end
+end
+
+local function parse_osc7_dir(sequence)
+  local uri = sequence:match('^\027%]7;(.*)')
+  if not uri then
+    return nil
+  end
+
+  uri = uri:gsub('\007$', ''):gsub('\027\\$', '')
+  local path = uri:match('^file://[^/]*(/.*)$')
+  if not path then
+    return nil
+  end
+
+  local ok, dir = pcall(vim.uri.to_fname, 'file://' .. path)
+  if not ok or type(dir) ~= 'string' or vim.fn.isdirectory(dir) ~= 1 then
+    return nil
+  end
+  return dir
+end
+
 local function notify_os(msg)
   if M.config.os_notifications and not M.state.nvim_focused then
     notifications.send('Tabnv - Neovim', msg)
@@ -78,7 +135,15 @@ function M.create_autocmds()
   })
 
   vim.api.nvim_create_autocmd('BufEnter', {
-    callback = function()
+    callback = function(ev)
+      if vim.bo[ev.buf].buftype == 'terminal' then
+        local tab = vim.api.nvim_get_current_tabpage()
+        vim.b[ev.buf].tabnv_tabpage = tab
+        local dir = vim.b[ev.buf].osc7_dir
+        if type(dir) == 'string' and vim.fn.isdirectory(dir) == 1 then
+          apply_terminal_dir(tab, dir)
+        end
+      end
       ws.recompute_tabline_tabs()
       ws.update_window_title()
     end,
@@ -112,6 +177,7 @@ function M.create_autocmds()
   -- Avoid 'modifiable is off' message and allow terminal to be editable
   vim.api.nvim_create_autocmd('TermOpen', {
     callback = function(ev)
+      vim.b[ev.buf].tabnv_tabpage = vim.api.nvim_get_current_tabpage()
       vim.opt_local.modifiable = true
 
       local win = vim.api.nvim_get_current_win()
@@ -220,20 +286,15 @@ function M.create_autocmds()
         return
       end
 
-      local val, n = string.gsub(seq, '\027]7;file://[^/]*', '')
-      if n > 0 then
-        -- OSC 7: dir-change
-        local dir = val
-        if vim.fn.isdirectory(dir) == 0 then
-          return
-        end
+      -- OSC 7: URI-encoded terminal working directory.
+      local dir = parse_osc7_dir(seq)
+      if dir then
         vim.b[ev.buf].osc7_dir = dir
-        if vim.api.nvim_get_current_buf() == ev.buf then
-          vim.api.nvim_tabpage_set_var(0, 'tab_dir', vim.fn.fnamemodify(dir, ':t'))
-          vim.cmd.tcd(dir)
-          ws.recompute_tabline_workspaces()
-          ws.update_window_title()
+        for _, tab in ipairs(terminal_tabs(ev.buf)) do
+          apply_terminal_dir(tab, dir)
         end
+        ws.recompute_tabline_workspaces()
+        ws.update_window_title()
       end
     end,
     group = vim.api.nvim_create_augroup('tabnv_termrequest', { clear = true }),
