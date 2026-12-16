@@ -167,6 +167,9 @@ M.open_ssh_terminal = function(target)
   -- Start terminal in a new tab
   elseif target == 'tab' then
     vim.cmd.tabnew()
+    u.set_terminal_tab_var()
+    ws.recompute_tabline_tabs()
+    vim.cmd('redrawtabline')
   -- Start terminal in a split
   else
     vim.cmd(target)
