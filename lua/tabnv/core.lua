@@ -263,14 +263,15 @@ function M.handle_process_complete(bufnr, exit_code, cmd)
 
   local start_tab_valid = start_tab and vim.api.nvim_tabpage_is_valid(start_tab)
   local tab_name = start_tab_valid and u.get_tab_name(start_tab) or 'Terminal'
+  local safe_cmd = type(cmd) == 'string' and cmd ~= '' and cmd or 'command'
   local level = vim.log.levels.INFO
   local msg
   if exit_code == nil then
-    msg = ('[%s] %q finished'):format(tab_name, cmd)
+    msg = ('[%s] %q finished'):format(tab_name, safe_cmd)
   elseif exit_code == 0 then
-    msg = ('[%s] %q finished successfully'):format(tab_name, cmd)
+    msg = ('[%s] %q finished successfully'):format(tab_name, safe_cmd)
   else
-    msg = ('[%s] %q finished (exit code %d)'):format(tab_name, cmd, exit_code)
+    msg = ('[%s] %q finished (exit code %d)'):format(tab_name, safe_cmd, exit_code)
     level = vim.log.levels.WARN
   end
   notify_os(msg)
