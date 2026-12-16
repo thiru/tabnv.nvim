@@ -3,12 +3,12 @@
 local M = {}
 
 ---@class tabnv.TerminalOptions Each true flag applies its terminal tweak; false leaves that option unchanged.
----@field dark_background boolean? Force a dark background in terminal tabs.
----@field hide_cursorline boolean? Disable the cursorline in terminal tabs.
----@field reset_scrolloff boolean? Set scrolloff to zero in terminal tabs.
----@field hide_number boolean? Disable line numbers in terminal tabs.
----@field hide_relativenumber boolean? Disable relative line numbers in terminal tabs.
----@field hide_signcolumn boolean? Hide the sign column in terminal tabs.
+---@field dark_background boolean? Force a dark background while in terminal tabs.
+---@field hide_cursorline boolean? Disable the cursorline in terminal windows.
+---@field reset_scrolloff boolean? Set scrolloff to zero in terminal windows.
+---@field hide_number boolean? Disable line numbers in terminal windows.
+---@field hide_relativenumber boolean? Disable relative line numbers in terminal windows.
+---@field hide_signcolumn boolean? Hide the sign column in terminal windows.
 ---@field show_title boolean? Enable the window title in terminal tabs.
 
 ---@class tabnv.Config
@@ -17,7 +17,7 @@ local M = {}
 ---@field lualine_enabled boolean? Whether to enable the default Lualine tabline and statusline.
 ---@field neovide_term_opacity number? Optional opacity to use for terminal tabs if running within Neovide.
 ---@field neovide_non_term_opacity number? Optional opacity to use for non-terminal tabs if running within Neovide.
----@field terminal_options tabnv.TerminalOptions? Terminal-specific option tweaks. Each enabled tweak is restored when leaving a terminal tab.
+---@field terminal_options tabnv.TerminalOptions? Terminal-specific option tweaks. Window-local tweaks are applied when terminal buffers open; global tweaks are restored when leaving a terminal tab.
 ---@field on_tab_changed function? If specified, this function will be called when the tab changes. It takes one parameter which indicates whether the current tab is a terminal mode tab.
 ---@field tab_name_as_command_max_length number? Maximum length of a running command used as a tab name.
 ---@field os_notifications boolean? Enable OS notifications when Neovim is not focused.

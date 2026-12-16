@@ -10,14 +10,17 @@ local u = require('tabnv.utils')
 local ws = require('tabnv.workspace')
 local notifications = require('tabnv.notifications')
 
-local terminal_option_settings = {
+local terminal_global_option_settings = {
   dark_background = { option = 'background', value = 'dark' },
+  show_title = { option = 'title', value = true },
+}
+
+local terminal_window_option_settings = {
   hide_cursorline = { option = 'cursorline', value = false },
   reset_scrolloff = { option = 'scrolloff', value = 0 },
   hide_number = { option = 'number', value = false },
   hide_relativenumber = { option = 'relativenumber', value = false },
   hide_signcolumn = { option = 'signcolumn', value = 'no' },
-  show_title = { option = 'title', value = true },
 }
 
 local function notify_os(msg)
@@ -42,25 +45,24 @@ function M.update_process_indicator()
   vim.cmd('redrawtabline')
 end
 
---- Set (subjectively) optimal settings for a good terminal experience.
+--- Set global settings for a good terminal experience.
 function M.set_term_opts()
   local terminal_options = M.config.terminal_options or {}
 
-  -- Capture the baseline only once. Terminal windows retain their local option
-  -- values after leaving, so recapturing on every entry could save our own
-  -- terminal tweaks as the values to restore next time.
-  if not M.state.original_term_opts then
-    M.state.original_term_opts = {}
-    for key, setting in pairs(terminal_option_settings) do
+  -- Capture the baseline only once so tab switches never save our own tweaks
+  -- as the values to restore.
+  if not M.state.original_global_term_opts then
+    M.state.original_global_term_opts = {}
+    for key, setting in pairs(terminal_global_option_settings) do
       if terminal_options[key] then
-        M.state.original_term_opts[setting.option] = vim.opt[setting.option]:get()
+        M.state.original_global_term_opts[setting.option] = vim.o[setting.option]
       end
     end
   end
 
-  for key, setting in pairs(terminal_option_settings) do
+  for key, setting in pairs(terminal_global_option_settings) do
     if terminal_options[key] then
-      vim.opt[setting.option] = setting.value
+      vim.o[setting.option] = setting.value
     end
   end
 
@@ -71,10 +73,10 @@ function M.set_term_opts()
   M.state.is_term_tab = true
 end
 
--- Undo options set in `M.set_term_opts`.
+-- Undo global settings set in `M.set_term_opts`.
 function M.unset_term_opts()
-  for option, value in pairs(M.state.original_term_opts or {}) do
-    vim.opt[option] = value
+  for option, value in pairs(M.state.original_global_term_opts or {}) do
+    vim.o[option] = value
   end
 
   if M.config.neovide_non_term_opacity and vim.g.neovide then
@@ -169,6 +171,17 @@ function M.create_autocmds()
   vim.api.nvim_create_autocmd('TermOpen', {
     callback = function(ev)
       vim.opt_local.modifiable = true
+
+      local win = vim.api.nvim_get_current_win()
+      local terminal_options = M.config.terminal_options or {}
+      if vim.api.nvim_win_get_buf(win) == ev.buf then
+        for key, setting in pairs(terminal_window_option_settings) do
+          if terminal_options[key] then
+            vim.wo[win][setting.option] = setting.value
+          end
+        end
+      end
+
       output_activity.attach(ev.buf, M.update_process_indicator)
     end,
     group = vim.api.nvim_create_augroup('tabnv_termopen', { clear = true }),
