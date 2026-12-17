@@ -49,12 +49,6 @@ I wrote this plugin because there are currently no tools that meet all of the fo
 - **Git branch** (bottom-right):
   - this is kept in sync as you change your branch
 
-### Out of scope
-
-- Session persistence, as provided by tmux or GNU Screen
-- Matching the rendering speed of GPU-accelerated terminal emulators
-- Image support (until Neovim itself supports it)
-
 ## Prerequisites
 
 - Neovim 0.12 or later is recommended
