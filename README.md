@@ -189,6 +189,33 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
 }
 ```
 
+### Custom keymaps
+
+Set `default_keymaps_enabled = false` to disable all built-in mappings, then map the public actions or user commands. For example:
+
+```lua
+require('tabnv').setup({ default_keymaps_enabled = false })
+
+local actions = require('tabnv').actions
+vim.keymap.set('n', '<M-t>', actions.new_terminal_tab, { desc = 'New terminal tab' })
+vim.keymap.set({ 'n', 't' }, '<M-l>', actions.next_tab, { desc = 'Next tab' })
+vim.keymap.set('n', '<M-1>', function()
+  actions.go_to_tab(1)
+end, { desc = 'Go to tab 1' })
+```
+
+`require('tabnv').actions` also includes `new_buffer_tab`, `start_terminal`, `new_floating_terminal`, `new_vertical_split_terminal`, `new_horizontal_split_terminal`, `rename_tab`, `set_window_prefix`, `close_tab`, `force_exit`, `open_ssh_picker`, `previous_tab`, `previous_workspace`, `next_workspace`, `last_active_workspace`, `rename_workspace`, `go_to_tab`, `go_to_workspace`, `move_tab_left`, `move_tab_right`, and `move_tab_to_workspace`. Actions that take an index accept it as an argument.
+
+For indexed actions, pass the desired index in a closure:
+
+```lua
+vim.keymap.set('n', '<M-w>', function()
+  actions.go_to_workspace(2)
+end, { desc = 'Go to workspace 2' })
+```
+
+For simple key forwarding such as terminal escape or arrow keys, use a string rhs with `vim.keymap.set`.
+
 ## Workspaces
 
 Workspaces group related tabs, similar to sessions in tmux or Kitty. Each workspace has its own tabs, and `<C-h>` / `<C-l>` navigation stays within the active workspace.
@@ -221,7 +248,7 @@ With shell integration, terminal tabs show a process icon while a command is run
 
 ## SSH picker
 
-The picker reads `~/.ssh/config` and `~/.ssh/known_hosts`. Open it with `<leader>s` or `:TabnvSshPicker`. After choosing a host, choose where to open the connection: the current buffer, a new tab, or a horizontal or vertical split.
+The picker reads `~/.ssh/config` and `~/.ssh/known_hosts`. Open it with `<leader>s` or `require('tabnv').actions.open_ssh_picker()`. After choosing a host, choose where to open the connection: the current buffer, a new tab, or a horizontal or vertical split.
 
 ### Reconnect and password handling
 

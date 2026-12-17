@@ -14,18 +14,10 @@ local targets = {
 }
 
 --- Setup the picker.
----@param config table SSH config (tabnv.Config.ssh)
 ---@param on_picker_action fun(target: string) This function is run when a picker selection is made
 ---@see tabnv.ssh.launcher.open_ssh_terminal
-M.setup = function(config, on_picker_action)
+M.setup = function(on_picker_action)
   M.on_picker_action = on_picker_action
-  M.config = config
-
-  vim.api.nvim_create_user_command(
-    'TabnvSshPicker',
-    M.picker,
-    { bang = true, desc = 'Open SSH connection picker' }
-  )
 end
 
 --- Get the host the user selected from the picker.
@@ -34,9 +26,8 @@ M.get_user_sel_host = function()
   return M.selected_host
 end
 
---- Open the SSH picker.
----@param _ table? Options from the user command
-M.picker = function(_)
+--- Open the SSH host picker.
+M.picker = function()
   M.selected_host = ''
   local hosts = ssh_parser.parse_hosts()
   if #hosts == 0 then

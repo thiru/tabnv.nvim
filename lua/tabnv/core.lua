@@ -115,12 +115,9 @@ end
 
 --- Create user commands.
 function M.create_usercmds()
-  vim.api.nvim_create_user_command('TabnvStart', function()
-    u.set_terminal_tab_var()
-    M.state.is_term_tab = true
-    vim.cmd.terminal()
-    vim.cmd.startinsert()
-  end, {})
+  vim.api.nvim_create_user_command('TabnvStart', M.start_terminal, {
+    desc = 'Start a terminal in the current window',
+  })
 end
 
 --- Create various auto-commands to provide a more seamless experience
@@ -410,82 +407,89 @@ function M.set_window_prefix_prompt()
   end
 end
 
+function M.start_terminal()
+  u.set_terminal_tab_var()
+  M.state.is_term_tab = true
+  vim.cmd.terminal()
+  vim.cmd.startinsert()
+end
+
+function M.new_buffer_tab()
+  vim.cmd('tabnew')
+end
+
+function M.new_vertical_split_terminal()
+  vim.cmd.vsplit()
+  vim.cmd.enew()
+  vim.cmd.terminal()
+  vim.cmd.startinsert()
+end
+
+function M.new_horizontal_split_terminal()
+  vim.cmd.split()
+  vim.cmd.enew()
+  vim.cmd.terminal()
+  vim.cmd.startinsert()
+end
+
+function M.paste_system_clipboard()
+  local terminal_job_id = vim.fn.getbufvar(vim.fn.bufnr(), 'terminal_job_id')
+  vim.api.nvim_chan_send(terminal_job_id, vim.fn.getreg('+'))
+end
+
+function M.close_tab()
+  if #vim.api.nvim_list_tabpages() <= 1 then
+    vim.cmd.quitall()
+  else
+    vim.cmd.tabclose()
+  end
+end
+
+function M.force_exit()
+  vim.cmd('qa!')
+end
+
 --- Define key bindings. These are mostly leader-key-based.
 function M.set_keybinds()
   if not M.config.default_keymaps_enabled then
     return
   end
 
-  -- New buffer tab
-  vim.keymap.set({ 'n', 't' }, '<C-t>', '<CMD>tabnew<CR>', { desc = 'New editor (tab)' })
-
-  -- New terminal tab
-  vim.keymap.set({ 'n', 't' }, '<C-cr>', M.new_tab, { desc = 'New terminal (tab)' })
-  vim.keymap.set('n', M.config.leader .. 't', M.new_tab, { desc = 'New terminal (tab)' })
-
-  -- New floating, centred terminal
-  vim.keymap.set('n', M.config.leader .. 'f', h.new_float_term, { desc = 'New terminal (float)' })
-
-  -- Terminal ESC
-  vim.keymap.set('t', '<C-space>', '<C-\\><C-n>', { desc = 'Escape terminal mode' })
-
-  -- Up/down
-  vim.keymap.set({ 'c', 't' }, '<C-j>', '<Down>', { desc = 'Down arrow' })
-  vim.keymap.set({ 'c', 't' }, '<C-k>', '<Up>', { desc = 'Up arrow' })
-
-  -- Paste
-  vim.keymap.set('t', '<C-v>', function()
-    local terminal_job_id = vim.fn.getbufvar(vim.fn.bufnr(), 'terminal_job_id')
-    vim.api.nvim_chan_send(terminal_job_id, vim.fn.getreg('+'))
-  end, { desc = 'Paste from system clipboard' })
-  vim.keymap.set('t', '<C-S-v>', '<C-\\><C-n>pi', { desc = 'Paste from default register' })
-
-  -- New vertical split terminal
-  vim.keymap.set('n', M.config.leader .. 'v', function()
-    vim.cmd.vsplit()
-    vim.cmd.enew()
-    vim.cmd.terminal()
-    vim.cmd.startinsert()
-  end, { desc = 'New terminal (vertical split)' })
-
-  -- New horizontal split terminal
-  vim.keymap.set('n', M.config.leader .. 'h', function()
-    vim.cmd.split()
-    vim.cmd.enew()
-    vim.cmd.terminal()
-    vim.cmd.startinsert()
-  end, { desc = 'New terminal (horizontal split)' })
-
-  -- Rename tab
-  vim.keymap.set('n', M.config.leader .. 'r', M.rename_tab_prompt, { desc = 'Rename tab' })
-
-  -- SSH picker
-  vim.keymap.set(
-    'n',
-    M.config.leader .. 's',
-    '<CMD>TabnvSshPicker<CR>',
-    { desc = 'Launch [S]SH connection picker' }
-  )
-
-  -- Window prefix
-  vim.keymap.set(
-    'n',
-    M.config.leader .. 'p',
-    M.set_window_prefix_prompt,
-    { desc = 'Set Window [P]refix' }
-  )
-
-  -- Close tab
-  vim.keymap.set('n', M.config.leader .. 'q', function()
-    if #vim.api.nvim_list_tabpages() <= 1 then
-      vim.cmd.quitall()
-    else
-      vim.cmd.tabclose()
+  local function map(modes, lhs, rhs, desc)
+    local keys = type(lhs) == 'table' and lhs or { lhs }
+    for _, key in ipairs(keys) do
+      vim.keymap.set(modes, key, rhs, { desc = desc })
     end
-  end, { desc = 'Close tab (exit if last)' })
+  end
 
-  -- Forceful exit
-  vim.keymap.set('n', M.config.leader .. 'Q', '<CMD>qa!<CR>', { desc = 'Forceful exit (ignore unsaved changes)' })
+  map({ 'n', 't' }, '<C-t>', '<CMD>tabnew<CR>', 'New editor (tab)')
+  map({ 'n', 't' }, '<C-cr>', M.new_tab, 'New terminal (tab)')
+  map('n', M.config.leader .. 't', M.new_tab, 'New terminal (tab)')
+  map('n', M.config.leader .. 'f', h.new_float_term, 'New terminal (float)')
+  map('t', '<C-space>', '<C-\\><C-n>', 'Escape terminal mode')
+  map({ 'c', 't' }, '<C-j>', '<Down>', 'Down arrow')
+  map({ 'c', 't' }, '<C-k>', '<Up>', 'Up arrow')
+  map('t', '<C-v>', M.paste_system_clipboard, 'Paste from system clipboard')
+  map('t', '<C-S-v>', '<C-\\><C-n>pi', 'Paste from default register')
+  map(
+    'n',
+    M.config.leader .. 'v',
+    M.new_vertical_split_terminal,
+    'New terminal (vertical split)'
+  )
+  map(
+    'n',
+    M.config.leader .. 'h',
+    M.new_horizontal_split_terminal,
+    'New terminal (horizontal split)'
+  )
+  map('n', M.config.leader .. 'r', M.rename_tab_prompt, 'Rename tab')
+  map('n', M.config.leader .. 's', function()
+    require('tabnv.ssh.picker').picker()
+  end, 'Launch [S]SH connection picker')
+  map('n', M.config.leader .. 'p', M.set_window_prefix_prompt, 'Set Window [P]refix')
+  map('n', M.config.leader .. 'q', M.close_tab, 'Close tab (exit if last)')
+  map('n', M.config.leader .. 'Q', M.force_exit, 'Forceful exit (ignore unsaved changes)')
 end
 
 return M

@@ -76,136 +76,47 @@ function M.setup(config)
   M.update_window_title()
 
   if config.default_keymaps_enabled then
-    -- Go to tab: prev/next
-    vim.keymap.set({ 'n', 't' }, '<C-h>', M.go_to_prev_tab, { desc = 'Go to previous tab' })
-    vim.keymap.set({ 'n', 't' }, '<C-S-tab>', M.go_to_prev_tab, { desc = 'Go to previous tab' })
-    vim.keymap.set({ 'n', 't' }, '<C-l>', M.go_to_next_tab, { desc = 'Go to next tab' })
-    vim.keymap.set({ 'n', 't' }, '<C-tab>', M.go_to_next_tab, { desc = 'Go to next tab' })
+    local function map(modes, lhs, rhs, desc)
+      local keys = type(lhs) == 'table' and lhs or { lhs }
+      for _, key in ipairs(keys) do
+        vim.keymap.set(modes, key, rhs, { desc = desc })
+      end
+    end
 
-    -- Go to tab: 1 -> 10
-    vim.keymap.set('n', config.leader .. 'g1', function()
-      M.go_to_tab_by_index(1)
-    end, { desc = 'Go to tab 1' })
-    vim.keymap.set('n', config.leader .. 'g2', function()
-      M.go_to_tab_by_index(2)
-    end, { desc = 'Go to tab 2' })
-    vim.keymap.set('n', config.leader .. 'g3', function()
-      M.go_to_tab_by_index(3)
-    end, { desc = 'Go to tab 3' })
-    vim.keymap.set('n', config.leader .. 'g4', function()
-      M.go_to_tab_by_index(4)
-    end, { desc = 'Go to tab 4' })
-    vim.keymap.set('n', config.leader .. 'g5', function()
-      M.go_to_tab_by_index(5)
-    end, { desc = 'Go to tab 5' })
-    vim.keymap.set('n', config.leader .. 'g6', function()
-      M.go_to_tab_by_index(6)
-    end, { desc = 'Go to tab 6' })
-    vim.keymap.set('n', config.leader .. 'g7', function()
-      M.go_to_tab_by_index(7)
-    end, { desc = 'Go to tab 7' })
-    vim.keymap.set('n', config.leader .. 'g8', function()
-      M.go_to_tab_by_index(8)
-    end, { desc = 'Go to tab 8' })
-    vim.keymap.set('n', config.leader .. 'g9', function()
-      M.go_to_tab_by_index(9)
-    end, { desc = 'Go to tab 9' })
-    vim.keymap.set('n', config.leader .. 'g0', function()
-      M.go_to_tab_by_index(10)
-    end, { desc = 'Go to tab 10' })
+    map({ 'n', 't' }, { '<C-h>', '<C-S-tab>' }, M.go_to_prev_tab, 'Go to previous tab')
+    map({ 'n', 't' }, { '<C-l>', '<C-tab>' }, M.go_to_next_tab, 'Go to next tab')
 
-    -- Go to workspace: prev/next
-    vim.keymap.set(
-      { 'n', 't' },
-      '<C-,>',
-      M.go_to_prev_workspace,
-      { desc = 'Go to previous workspace' }
-    )
-    vim.keymap.set({ 'n', 't' }, '<C-.>', M.go_to_next_workspace, { desc = 'Go to next workspace' })
+    for i = 1, 10 do
+      local index = i
+      local digit = tostring(i % 10)
+      map('n', config.leader .. 'g' .. digit, function()
+        M.go_to_tab_by_index(index)
+      end, 'Go to tab ' .. index)
+    end
 
-    -- Go to workspace: last active
-    vim.keymap.set(
-      { 'n', 't' },
-      '<C-`>',
-      M.go_to_last_active_workspace,
-      { desc = 'Go to last active workspace' }
-    )
+    map({ 'n', 't' }, '<C-,>', M.go_to_prev_workspace, 'Go to previous workspace')
+    map({ 'n', 't' }, '<C-.>', M.go_to_next_workspace, 'Go to next workspace')
+    map({ 'n', 't' }, '<C-`>', M.go_to_last_active_workspace, 'Go to last active workspace')
+    map('n', config.leader .. 'R', M.rename_workspace_prompt, 'Rename workspace')
 
-    -- Rename workspace
-    vim.keymap.set(
-      'n',
-      config.leader .. 'R',
-      M.rename_workspace_prompt,
-      { desc = 'Rename workspace' }
-    )
+    for i = 1, 10 do
+      local index = i
+      local digit = tostring(i % 10)
+      map({ 'n', 't' }, '<C-' .. digit .. '>', function()
+        M.go_to_workspace_by_index(index)
+      end, 'Go to workspace ' .. index)
+    end
 
-    -- Go to workspace: 1 -> 10
-    vim.keymap.set({ 'n', 't' }, '<C-1>', function()
-      M.go_to_workspace_by_index(1)
-    end, { desc = 'Go to workspace 1' })
-    vim.keymap.set({ 'n', 't' }, '<C-2>', function()
-      M.go_to_workspace_by_index(2)
-    end, { desc = 'Go to workspace 2' })
-    vim.keymap.set({ 'n', 't' }, '<C-3>', function()
-      M.go_to_workspace_by_index(3)
-    end, { desc = 'Go to workspace 3' })
-    vim.keymap.set({ 'n', 't' }, '<C-4>', function()
-      M.go_to_workspace_by_index(4)
-    end, { desc = 'Go to workspace 4' })
-    vim.keymap.set({ 'n', 't' }, '<C-5>', function()
-      M.go_to_workspace_by_index(5)
-    end, { desc = 'Go to workspace 5' })
-    vim.keymap.set({ 'n', 't' }, '<C-6>', function()
-      M.go_to_workspace_by_index(6)
-    end, { desc = 'Go to workspace 6' })
-    vim.keymap.set({ 'n', 't' }, '<C-7>', function()
-      M.go_to_workspace_by_index(7)
-    end, { desc = 'Go to workspace 7' })
-    vim.keymap.set({ 'n', 't' }, '<C-8>', function()
-      M.go_to_workspace_by_index(8)
-    end, { desc = 'Go to workspace 8' })
-    vim.keymap.set({ 'n', 't' }, '<C-9>', function()
-      M.go_to_workspace_by_index(9)
-    end, { desc = 'Go to workspace 9' })
-    vim.keymap.set({ 'n', 't' }, '<C-0>', function()
-      M.go_to_workspace_by_index(10)
-    end, { desc = 'Go to workspace 10' })
+    map({ 'n', 't' }, '<C-S-h>', M.move_tab_left, 'Move tab left')
+    map({ 'n', 't' }, '<C-S-l>', M.move_tab_right, 'Move tab right')
 
-    -- Move tab: left/right
-    vim.keymap.set({ 'n', 't' }, '<C-S-h>', M.move_tab_left, { desc = 'Move tab left' })
-    vim.keymap.set({ 'n', 't' }, '<C-S-l>', M.move_tab_right, { desc = 'Move tab right' })
-
-    -- Move tab: to workspace 1 -> 10
-    vim.keymap.set({ 'n', 't' }, '<C-!>', function()
-      M.move_tab_to_workspace(1)
-    end, { desc = 'Move tab to workspace 1' })
-    vim.keymap.set({ 'n', 't' }, '<C-@>', function()
-      M.move_tab_to_workspace(2)
-    end, { desc = 'Move tab to workspace 2' })
-    vim.keymap.set({ 'n', 't' }, '<C-#>', function()
-      M.move_tab_to_workspace(3)
-    end, { desc = 'Move tab to workspace 3' })
-    vim.keymap.set({ 'n', 't' }, '<C-$>', function()
-      M.move_tab_to_workspace(4)
-    end, { desc = 'Move tab to workspace 4' })
-    vim.keymap.set({ 'n', 't' }, '<C-%>', function()
-      M.move_tab_to_workspace(5)
-    end, { desc = 'Move tab to workspace 5' })
-    vim.keymap.set({ 'n', 't' }, '<C-^>', function()
-      M.move_tab_to_workspace(6)
-    end, { desc = 'Move tab to workspace 6' })
-    vim.keymap.set({ 'n', 't' }, '<C-&>', function()
-      M.move_tab_to_workspace(7)
-    end, { desc = 'Move tab to workspace 7' })
-    vim.keymap.set({ 'n', 't' }, '<C-*>', function()
-      M.move_tab_to_workspace(8)
-    end, { desc = 'Move tab to workspace 8' })
-    vim.keymap.set({ 'n', 't' }, '<C-(>', function()
-      M.move_tab_to_workspace(9)
-    end, { desc = 'Move tab to workspace 9' })
-    vim.keymap.set({ 'n', 't' }, '<C-)>', function()
-      M.move_tab_to_workspace(10)
-    end, { desc = 'Move tab to workspace 10' })
+    local move_workspace_keys = { '!', '@', '#', '$', '%', '^', '&', '*', '(', ')' }
+    for i, key in ipairs(move_workspace_keys) do
+      local index = i
+      map({ 'n', 't' }, '<C-' .. key .. '>', function()
+        M.move_tab_to_workspace(index)
+      end, 'Move tab to workspace ' .. index)
+    end
   end
 
   vim.api.nvim_create_autocmd('TabNew', {
