@@ -18,6 +18,22 @@ local terminal_win_opts = {
   hide_signcolumn = { option = 'signcolumn', value = 'no' },
 }
 
+local function save_normal_window_options(win)
+  local options = {}
+  for key, setting in pairs(terminal_win_opts) do
+    if (M.config.terminal_options or {})[key] then
+      options[setting.option] = vim.wo[win][setting.option]
+    end
+  end
+  M.state.normal_win_opts = options
+end
+
+local function restore_normal_window_options(win)
+  for option, value in pairs(M.state.normal_win_opts or {}) do
+    vim.wo[win][option] = value
+  end
+end
+
 local function terminal_tabs(bufnr)
   local tabs, seen = {}, {}
   for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -101,6 +117,7 @@ end
 ---@param config tabnv.Config
 function M.setup(config)
   M.config = config
+  save_normal_window_options(vim.api.nvim_get_current_win())
   M.set_keybinds()
   M.create_usercmds()
   M.create_autocmds()
@@ -145,6 +162,17 @@ function M.create_autocmds()
       end
     end,
     group = vim.api.nvim_create_augroup('tabnv_winenter', { clear = true }),
+  })
+
+  -- A new tab inherits window-local options from its source window. Restore the
+  -- saved regular-window values here, while leaving terminal buffers untouched.
+  vim.api.nvim_create_autocmd('TabNewEntered', {
+    callback = function()
+      if not u.is_terminal_buf() then
+        restore_normal_window_options(vim.api.nvim_get_current_win())
+      end
+    end,
+    group = vim.api.nvim_create_augroup('tabnv_restore_normal_win_opts', { clear = true }),
   })
 
   vim.api.nvim_create_autocmd('BufEnter', {
