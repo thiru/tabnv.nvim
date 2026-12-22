@@ -207,9 +207,6 @@ function M.create_autocmds()
 
       vim.schedule(function()
         M.state.is_term_tab = u.is_terminal_buf()
-        if M.config.on_tab_changed then
-          M.config.on_tab_changed(M.state.is_term_tab)
-        end
       end)
     end,
     group = vim.api.nvim_create_augroup('tabnv_tabenter', { clear = true }),

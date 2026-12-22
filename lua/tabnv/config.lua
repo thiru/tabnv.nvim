@@ -14,7 +14,6 @@ local M = {}
 ---@field default_keymaps_enabled boolean? Whether to define the plugin's default keybinds.
 ---@field lualine_enabled boolean? Whether to enable the default Lualine tabline and statusline.
 ---@field terminal_options tabnv.TerminalOptions? Window-local terminal option tweaks, applied when terminal buffers open.
----@field on_tab_changed function? If specified, this function will be called when the tab changes. It takes one parameter which indicates whether the current tab is a terminal mode tab.
 ---@field tab_name_as_command_max_length number? Maximum length of a running command used as a tab name.
 ---@field os_notifications boolean? Enable OS notifications when Neovim is not focused.
 ---@field ssh.auto_reconnect boolean? Automatically prompt to reconnect disconnected sessions
@@ -33,7 +32,6 @@ M.config = {
     hide_relativenumber = true,
     hide_signcolumn = true,
   },
-  on_tab_changed = nil,
   tab_name_as_command_max_length = 30,
   os_notifications = true,
   ssh = {

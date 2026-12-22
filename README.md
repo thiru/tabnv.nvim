@@ -169,9 +169,6 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
     hide_signcolumn = true,
   },
 
-  -- Callback invoked when the active tab changes
-  on_tab_changed = nil,
-
   -- Maximum length of a running command used as a tab name
   tab_name_as_command_max_length = 30,
 
