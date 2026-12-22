@@ -311,7 +311,7 @@ function M.create_autocmds()
             -- Store the command name separately so the original tab name is
             -- preserved while the command is running.
             if start_tab then
-              u.set_tab_name(cmd, start_tab, true, M.config.tab_name_as_command_max_length)
+              u.set_tab_name(cmd, start_tab, true)
             end
           end
         end

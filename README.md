@@ -169,9 +169,6 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
     hide_signcolumn = true,
   },
 
-  -- Maximum length of a running command used as a tab name
-  tab_name_as_command_max_length = 30,
-
   ssh = {
     auto_reconnect = true,
     auto_rename_tab = true,

@@ -2,6 +2,8 @@
 
 local M = {}
 
+local COMMAND_TAB_NAME_MAX_LENGTH = 30
+
 function M.is_non_empty_string(val)
   return val and val ~= ''
 end
@@ -91,11 +93,10 @@ end
 ---@param name string The tab name or command name
 ---@param tab any? A tab page handle (defaults to the current tab)
 ---@param command boolean? Whether to set a temporary command name
----@param max_length number? Maximum length of a command name
-function M.set_tab_name(name, tab, command, max_length)
+function M.set_tab_name(name, tab, command)
   tab = tab or vim.api.nvim_get_current_tabpage()
   if command then
-    vim.api.nvim_tabpage_set_var(tab, 'tab_cmd', M.truncate_with_ellipsis(name, max_length))
+    vim.api.nvim_tabpage_set_var(tab, 'tab_cmd', M.truncate_with_ellipsis(name, COMMAND_TAB_NAME_MAX_LENGTH))
   else
     vim.api.nvim_tabpage_set_var(tab, 'user_def_tab_name', name)
   end
