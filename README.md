@@ -6,7 +6,7 @@
 
 ## What
 
-A pure, Neovim-only approach to terminal and buffer multiplexing.
+A pure, Neovim-only approach to terminal and project multiplexing.
 
 ## Why
 
@@ -51,7 +51,7 @@ I wrote this plugin because there are currently no tools that meet all of the fo
 
 ## Prerequisites
 
-- Neovim 0.12 or later is recommended
+- Neovim 0.12 or later
 - [Neovide](https://neovide.dev/) is highly recommended as the UI/front-end because
   - it works equally well on Linux, macOS and Windows
   - imo has the best font rendering and functional animations
@@ -94,6 +94,12 @@ To run a command automatically when the terminal starts:
 
 ```sh
 nvim +TabnvStart --cmd 'lua vim.g.tabnv_auto_start_cmd = "htop"'
+```
+
+As mentioned earlier, I like to use Neovide as the client rather than a terminal app. Here's an example of starting Neovide with an immediate terminal:
+
+```sh
+neovide -- +TabnvStart
 ```
 
 The configured keymap prefix is `leader`, which defaults to `<leader><leader>` (your Neovim leader key pressed twice). In the tables below, `<leader>` is shorthand for that configured prefix, so `<leader>t` means `<leader><leader>t` by default.
@@ -212,7 +218,7 @@ For simple key forwarding such as terminal escape or arrow keys, use a string rh
 
 ## Workspaces
 
-Workspaces group related tabs, similar to sessions in tmux or Kitty. Each workspace has its own tabs, and `<C-h>` / `<C-l>` navigation stays within the active workspace.
+Workspaces group related tabs, (similar to sessions in tmux but _without persistence_). Each workspace has its own tabs, and `<C-h>` / `<C-l>` navigation stays within the active workspace.
 
 - Workspaces are created when you switch to an unused index with `<C-1>`…`<C-0>`
 - Empty workspaces are removed automatically
@@ -232,9 +238,8 @@ With shell integration, terminal tabs show a process icon while a command is run
 ## Terminal integration
 
 - **Window title:** combines the optional prefix (`<leader>p`), active workspace name, and current tab name.
-- **Directory tracking:** OSC 7 updates the terminal tab's name and tab-local working directory (`tcd`). Modern shells can emit OSC 7 through integrations such as [ohmyzsh's osc7 plugin](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/osc7).
-- **Command status:** shell integration that emits OSC 133 enables a running-command icon and
-  completion notifications.
+- **Directory tracking:** OSC 7 updates the terminal tab's name and tab-local working directory (`tcd`).
+- **Command status:** shell integration that emits OSC 133 enables a running-command icon and completion notifications.
 - **Agent progress:** apps that emit OSC 9;4 progress sequences show an activity icon and trigger a
   notification when activity ends.
 - **Desktop notifications:** enabled by default when Neovim loses focus.
