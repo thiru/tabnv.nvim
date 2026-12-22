@@ -10,51 +10,49 @@ A pure, Neovim-only approach to terminal and project multiplexing.
 
 ## Why
 
-I wrote this plugin because there are currently no tools that meet all of the following criteria:
+I originally started developing this plugin in early 2024 as I couldn't find a tool that met all of the following criteria.
+This seems to be the case even today.
 
-- Leverage Vim editing, navigation and programmability everywhere (even in terminals)
-- Organise terminals (and regular buffers) into workspaces and tabs
-  - e.g. I want each project I'm working on to have its own workspace containing multiple tabs
-  - each tab of course is an arbitrary arrangement of windows
-- Complete and equal support for Linux, macOS and Windows
+- Leverage the full power of Neovim _everywhere_ (even in terminals)
+- Project-level grouping (workspaces)
+- Full support for Linux, macOS and Windows
 
 ## Features
 
-- Workspaces (aka sessions), which are a collection of tabs
+- Workspaces, which are simply a collection of tabs
 - A tab containing a terminal is just a Neovim buffer
 - Track terminal directories, running commands, and agent activity
+- OS notifications on process completion and agent activity
 - Connect to SSH hosts from a picker, with optional reconnect and password caching
-- Works equally well on Linux, macOS, and Windows thanks to Neovide
+- Works equally well on Linux, macOS, and Windows (thanks to Neovide)
 
 <div align="center">
   <img src="assets/screenshot.png" alt="tabnv screenshot">
 </div>
 
-- **Workspaces** (top-left):
-  - four workspaces are in use here: 1, 2, 3 and 10
+- **Workspaces** (top-left)
+  - there are four workspaces in use: 1, 2, 3 and 10
   - #3 is the active one
     - it's named *tabnv.nvim* which is the name of the CWD
-    - this is the default and can be modified
-  - note the ✦ indicator in #2
-    - this means there is an agent that is actively working in a tab there
-  - note the ◉ indicator in #10
-    - this means there is a running process in a tab there
-- **Tabs** (top-right):
-  - there are two tabs open in the current workspace
-  - the first tab contains README.md as active buffer
+  - the ✦ in #2 indicates agent activity in some tab in this workspace
+  - the ◉ in #10 indicates a running process in some tab in this workspace
+- **Tabs** (top-right)
+  - there are two tabs open in the active workspace
+  - the first tab contains README.md as the active buffer
   - the second tab contains a terminal and is the active tab
-- **CWD** (bottom-left):
+- **CWD** (bottom-left)
   - the CWD (current working directory) is tracked as you change directory in your terminal
   - this way you don't need to include the CWD in your shell prompt
-- **Git branch** (bottom-right):
-  - this is kept in sync as you change your branch
+- **Git branch** (bottom-right)
+  - kept in sync as you change your branch
+  - again, no need to include this in your shell prompt
 
 ## Prerequisites
 
 - Neovim 0.12 or later
-- [Neovide](https://neovide.dev/) is highly recommended as the UI/front-end because
+- [Neovide](https://neovide.dev/) is highly recommended as the client because:
   - it works equally well on Linux, macOS and Windows
-  - imo has the best font rendering and functional animations
+  - imo has the best font rendering and _functional_ animations
   - there's no need for a terminal app since we're using Neovim's terminal emulator
 
 ## Installation
@@ -191,34 +189,23 @@ Set `default_keymaps_enabled = false` to disable all built-in mappings, then map
 require('tabnv').setup({ default_keymaps_enabled = false })
 
 local actions = require('tabnv').actions
-vim.keymap.set('n', '<M-t>', actions.new_terminal_tab, { desc = 'New terminal tab' })
-vim.keymap.set({ 'n', 't' }, '<M-l>', actions.next_tab, { desc = 'Next tab' })
-vim.keymap.set('n', '<M-1>', function()
+vim.keymap.set('n', '<C-t>', actions.new_terminal_tab, { desc = 'New terminal tab' })
+vim.keymap.set({ 'n', 't' }, '<C-l>', actions.next_tab, { desc = 'Next tab' })
+vim.keymap.set('n', '<C-1>', function()
   actions.go_to_tab(1)
 end, { desc = 'Go to tab 1' })
 ```
 
 `require('tabnv').actions` also includes `new_buffer_tab`, `start_terminal`, `new_floating_terminal`, `new_vertical_split_terminal`, `new_horizontal_split_terminal`, `rename_tab`, `set_window_prefix`, `close_tab`, `force_exit`, `open_ssh_picker`, `previous_tab`, `previous_workspace`, `next_workspace`, `last_active_workspace`, `rename_workspace`, `go_to_tab`, `go_to_workspace`, `move_tab_left`, `move_tab_right`, and `move_tab_to_workspace`. Actions that take an index accept it as an argument.
 
-For indexed actions, pass the desired index in a closure:
-
-```lua
-vim.keymap.set('n', '<M-w>', function()
-  actions.go_to_workspace(2)
-end, { desc = 'Go to workspace 2' })
-```
-
-For simple key forwarding such as terminal escape or arrow keys, use a string rhs with `vim.keymap.set`.
-
 ## Workspaces
 
 Workspaces group related tabs, (similar to sessions in tmux but _without persistence_). Each workspace has its own tabs, and `<C-h>` / `<C-l>` navigation stays within the active workspace.
 
 - Workspaces are created when you switch to an unused index with `<C-1>`…`<C-0>`
-- Empty workspaces are removed automatically
-- Names default to the current working directory's name and update when it changes. Rename a workspace with `<leader>R`; custom names remain unchanged when the directory changes
+- Names default to the current working directory's name and update when it changes. Rename a workspace with `<leader>R`
 
-### Tabline integration
+## Tabline and Statusline
 
 The default Lualine setup displays workspaces and tabs in the tabline, while the CWD and Git branch are displayed in the statusline. Set `lualine_enabled = false` to disable it and configure your own statusline/tabline.
 
@@ -226,8 +213,6 @@ Use these functions to add workspace and tab labels to a custom statusline or ta
 
 - `require('tabnv.workspace').tabline_workspaces()` returns formatted workspace labels.
 - `require('tabnv.workspace').tabline_tabs()` returns formatted tabs for the active workspace.
-
-With shell integration, terminal tabs show a process icon while a command is running (OSC 133). Apps that report progress with OSC 9;4 show an agent icon. The same activity indicators appear on workspace labels, and a single-tab label is shown while activity is present.
 
 ## Terminal integration
 
