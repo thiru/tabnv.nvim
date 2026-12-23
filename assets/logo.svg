@@ -48,5 +48,7 @@ style="fill:#333333;fill-opacity:1;fill-rule:nonzero;stroke:none"
         <path d="M443.060403,156.982405 L600,-1 L596.818792,727 L442,572.219941 L443.060403,156.982405 Z" fill="url(#nvim-green)" transform="translate(521, 363.5) scale(-1, 1) translate(-521, -363.5)"/>
         <path d="M154.986294,0 L558,615.189696 L445.224605,728 L42,114.172017 L154.986294,0 Z" fill="url(#nvim-cross)"/>
       </g>
+    <rect x="1013" y="629" width="2290" height="1411" rx="83"
+          fill="none" stroke="#333333" stroke-width="12" />
   </g>
 </svg>

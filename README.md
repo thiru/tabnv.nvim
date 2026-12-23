@@ -1,7 +1,7 @@
 # tabnv.nvim
 
 <div align="center">
-  <img src="logo.svg" alt="tabnv logo">
+  <img src="assets/logo.svg" alt="tabnv logo">
 </div>
 
 ## What
