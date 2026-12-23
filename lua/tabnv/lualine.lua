@@ -95,12 +95,10 @@ local function update_terminal_name_from_osc7(ev, lualine)
 end
 
 function M.setup()
-  vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
-
   local ok, lualine = pcall(require, 'lualine')
   if not ok then
-    vim.notify(
-      'tabnv: Lualine is enabled by default but could not be loaded; install nvim-lualine/lualine.nvim or set lualine_enabled = false',
+    vim.notify_once(
+      'tabnv: lualine_enabled is true, but Lualine is not installed; install nvim-lualine/lualine.nvim with your plugin manager or set lualine_enabled = false',
       vim.log.levels.WARN
     )
     return

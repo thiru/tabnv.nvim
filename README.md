@@ -60,6 +60,9 @@ This seems to be the case even today.
 ### vim.pack
 
 ```lua
+-- Not needed if you don't want to use the builtin lualine config
+vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
+
 vim.pack.add({ 'https://github.com/thiru/tabnv.nvim' })
 require('tabnv').setup()
 ```
@@ -69,6 +72,11 @@ require('tabnv').setup()
 ```lua
 {
   'thiru/tabnv.nvim',
+
+  -- Not needed if you don't want to use the builtin lualine config
+  dependencies = {
+    'nvim-lualine/lualine.nvim',
+  },
   ---@type tabnv.Config
   opts = {},
 }
@@ -154,8 +162,8 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
   -- Whether to use the default keymaps
   default_keymaps_enabled = true,
 
-  -- Whether to use the default statusline and tabline (via lualine)
-  -- NOTE: Lualine will be automatically installed via vim.pack if not already present
+  -- Whether to use the default statusline and tabline (via Lualine)
+  -- Install nvim-lualine/lualine.nvim separately to enable this
   lualine_enabled = true,
 
   -- Window-local tweaks applied when terminal buffers open
