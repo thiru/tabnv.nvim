@@ -50,7 +50,10 @@ This seems to be the case even today.
 ## Prerequisites
 
 - Neovim 0.12 or later
-- [Neovide](https://neovide.dev/) is highly recommended as the client because:
+- [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)
+  - only required if you want the pre-configured tabline and statusline
+  - if you don't want it set `lualine_enabled = false`
+- [Neovide](https://neovide.dev/) is highly recommended as the client
   - it works equally well on Linux, macOS and Windows
   - imo has the best font rendering and _functional_ animations
   - there's no need for a terminal app since we're using Neovim's terminal emulator
@@ -60,7 +63,7 @@ This seems to be the case even today.
 ### vim.pack
 
 ```lua
--- Not needed if you don't want to use the builtin lualine config
+-- Not needed if you don't want to use the pre-configured tabline and statusline
 vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
 
 vim.pack.add({ 'https://github.com/thiru/tabnv.nvim' })
@@ -73,7 +76,7 @@ require('tabnv').setup()
 {
   'thiru/tabnv.nvim',
 
-  -- Not needed if you don't want to use the builtin lualine config
+  -- Not needed if you don't want to use the pre-configured tabline and statusline
   dependencies = {
     'nvim-lualine/lualine.nvim',
   },
