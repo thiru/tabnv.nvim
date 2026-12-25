@@ -26,6 +26,8 @@ This seems to be the case even today.
 - Connect to SSH hosts from a picker, with optional reconnect and password caching
 - Works equally well on Linux, macOS, and Windows (thanks to Neovide)
 
+[Check out the walkthrough on YouTube](https://www.youtube.com/watch?v=hSMRw439oWs)
+
 <div align="center">
   <img src="assets/screenshot.png" alt="tabnv screenshot">
 </div>
