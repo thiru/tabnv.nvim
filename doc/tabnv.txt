@@ -1,0 +1,382 @@
+*tabnv.txt*  tabnv.nvim - A pure, Neovim-only approach to terminal and project multiplexing
+
+                         *tabnv*
+
+Contents                                                    *tabnv-contents*
+
+  1. What, why, and features ....................... |tabnv-what|
+  2. Prerequisites ................................. |tabnv-prerequisites|
+  3. Installation ................................. |tabnv-installation|
+  4. Usage and default keymaps ..................... |tabnv-usage|
+  5. Configuration ................................ |tabnv-configuration|
+  6. Custom keymaps ................................ |tabnv-custom-keymaps|
+  7. Workspaces .................................... |tabnv-workspaces|
+  8. Tabline and statusline ................ |tabnv-tabline-statusline|
+  9. Terminal integration ................... |tabnv-terminal-integration|
+ 10. SSH picker .................................... |tabnv-ssh-picker|
+ 11. Commands ...................................... |tabnv-commands|
+
+==============================================================================
+1. WHAT, WHY, AND FEATURES                                  *tabnv-what*
+
+What
+
+A pure, Neovim-only approach to terminal and project multiplexing.
+
+Why
+
+The project began in early 2024 because no tool could be found that met all
+these criteria. This still seems to be the case:
+
+  - Leverage the full power of Neovim everywhere, even in terminals.
+  - Provide project-level grouping (workspaces).
+  - Fully support Linux, macOS, and Windows.
+
+Features
+
+  - Workspaces, which are simply a collection of tabs.
+  - A tab containing a terminal is just a Neovim buffer.
+  - Track terminal directories, running commands, and agent activity.
+  - OS notifications on process completion and agent activity.
+  - Connect to SSH hosts from a picker, with optional reconnect and password
+    caching.
+  - Works on Linux, macOS, and Windows (Neovide is a recommended client).
+
+Walkthrough: https://www.youtube.com/watch?v=hSMRw439oWs
+
+==============================================================================
+2. PREREQUISITES                                      *tabnv-prerequisites*
+
+  - Neovim 0.12 or later.
+  - lualine.nvim is required only for the preconfigured tabline and
+    statusline. If you do not want them, set lualine_enabled = false.
+  - Neovide is highly recommended as the client. It works on Linux, macOS, and
+    Windows, has good font rendering and functional animations, and avoids the
+    need for a separate terminal application.
+
+==============================================================================
+3. INSTALLATION                                      *tabnv-installation*
+
+vim.pack
+
+Install Lualine too if you want the preconfigured tabline and statusline: >lua
+    vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
+    vim.pack.add({ 'https://github.com/thiru/tabnv.nvim' })
+    require('tabnv').setup()
+<
+
+lazy.nvim
+
+Lualine is an optional dependency for the preconfigured tabline and statusline: >lua
+    {
+      'thiru/tabnv.nvim',
+      dependencies = {
+        'nvim-lualine/lualine.nvim',
+      },
+      ---@type tabnv.Config
+      opts = {},
+    }
+<
+
+==============================================================================
+4. USAGE AND DEFAULT KEYMAPS                              *tabnv-usage*
+
+Start Neovim normally, then use:
+
+  - <C-CR> to open a terminal in a new tab.
+  - <C-t> to open a regular buffer in a new tab.
+  - <C-1> through <C-0> to go to workspace 1 through 10.
+
+To start Neovim with an immediate terminal, run: >sh
+    nvim +TabnvStart
+<
+
+To run a command automatically when the terminal starts: >sh
+    nvim +TabnvStart --cmd 'lua vim.g.tabnv_auto_start_cmd = "htop"'
+<
+
+To start Neovide with an immediate terminal: >sh
+    neovide -- +TabnvStart
+<
+
+vim.g.tabnv_auto_start_cmd is sent to the first terminal that opens. Set it
+before plugin setup. When that command finishes, Neovim exits with its status.
+
+Default keymaps                                         *tabnv-default-keymaps*
+
+The configured keymap prefix is leader, which defaults to
+<leader><leader> (press your Neovim leader key twice). In the tables below,
+<leader> stands for that configured prefix. For example, <leader>t means
+<leader><leader>t by default.
+
+Terminal mode
+
+  Keymap                  Action
+  <C-Space>               Leave terminal mode
+  <C-v>                   Paste from the system clipboard
+  <C-S-v>                 Paste from the default register
+  <C-j>                   Down
+  <C-k>                   Up
+
+Tabs
+
+  Keymap                  Action
+  <C-t>                   Open a regular buffer in a new tab
+  <C-CR>, <leader>t       Open a terminal in a new tab
+  <leader>v               Open a terminal in a vertical split
+  <leader>h               Open a terminal in a horizontal split
+  <leader>f               Open a centered floating terminal
+  <leader>r               Rename the current tab
+  <leader>p               Set a window-title prefix
+  <leader>s               Open the SSH picker
+  <leader>q               Close the current tab, or quit if it is the last
+  <leader>Q               Forceful exit (ignore unsaved changes)
+
+Workspaces and navigation
+
+  Keymap                  Action
+  <C-h> / <C-S-tab>        Previous tab in the current workspace
+  <C-l> / <C-tab>          Next tab in the current workspace
+  <leader>g1 ... <leader>g0
+                          Go to tab 1 through 10 in the current workspace
+  <C-,> / <C-.>            Previous / next workspace
+  <C-`>                    Return to the last active workspace
+  <C-1> ... <C-0>          Go to workspace 1 through 10
+  <leader>R               Rename the current workspace
+  <C-S-h> / <C-S-l>        Move the current tab left / right
+  <C-!> ... <C-)>          Move the current tab to workspace 1 through 10
+
+==============================================================================
+5. CONFIGURATION                                      *tabnv-configuration*
+
+Pass options to setup() or to your plugin manager. Unspecified options use
+the defaults shown here: >lua
+    {
+      leader = '<leader><leader>',
+      default_keymaps_enabled = true,
+      lualine_enabled = true,
+      os_notifications = true,
+      terminal_options = {
+        hide_cursorline = true,
+        reset_scrolloff = true,
+        hide_number = true,
+        hide_relativenumber = true,
+        hide_signcolumn = true,
+      },
+      ssh = {
+        auto_reconnect = true,
+        auto_rename_tab = true,
+        password_detection = {
+          enabled = true,
+          patterns = {
+            'password:$',
+            '^Enter passphrase for key.*:$',
+          },
+        },
+      },
+    }
+<
+
+  leader                    Prefix used by most default keymaps.
+  default_keymaps_enabled   Whether to define the default keymaps.
+  lualine_enabled           Whether to use the default Lualine tabline and
+                            statusline. Install nvim-lualine/lualine.nvim
+                            separately to enable them.
+  os_notifications          Whether to send desktop notifications when Neovim
+                            loses focus.
+  terminal_options          Window-local tweaks applied when terminal buffers
+                            open. Each true flag applies that tweak; false
+                            leaves the option unchanged.
+    hide_cursorline         Disable cursorline in terminal windows.
+    reset_scrolloff         Set scrolloff to zero in terminal windows.
+    hide_number             Disable line numbers in terminal windows.
+    hide_relativenumber     Disable relative line numbers in terminal windows.
+    hide_signcolumn         Hide the sign column in terminal windows.
+  ssh.auto_reconnect        Whether to reconnect after an SSH session ends.
+  ssh.auto_rename_tab       Whether to rename the current tab to the SSH host.
+  ssh.password_detection    Whether to detect SSH password prompts and cache
+                            entered passwords for reuse.
+  ssh.password_detection.enabled
+                            Enable or disable SSH prompt detection.
+  ssh.password_detection.patterns
+                            Lua patterns used to detect SSH password prompts.
+
+==============================================================================
+6. CUSTOM KEYMAPS                                  *tabnv-custom-keymaps*
+
+Set default_keymaps_enabled = false to disable all built-in mappings. This
+example recreates every default keymap using the public actions where
+available. Keep the mappings you want and remove or comment out the rest. >lua
+    local config = require('tabnv').setup({
+      default_keymaps_enabled = false,
+    })
+
+    local actions = require('tabnv').actions
+    local leader = config.leader
+
+    -- Terminal mode and editor tabs
+    vim.keymap.set({ 'n', 't' }, '<C-t>', actions.new_buffer_tab,
+        { desc = 'New editor (tab)' })
+    vim.keymap.set({ 'n', 't' }, '<C-CR>', actions.new_terminal_tab,
+        { desc = 'New terminal (tab)' })
+    vim.keymap.set('n', leader .. 't', actions.new_terminal_tab,
+        { desc = 'New terminal (tab)' })
+    vim.keymap.set('n', leader .. 'f', actions.new_floating_terminal,
+        { desc = 'New terminal (float)' })
+    vim.keymap.set('n', leader .. 'v', actions.new_vertical_split_terminal,
+        { desc = 'New terminal (vertical split)' })
+    vim.keymap.set('n', leader .. 'h', actions.new_horizontal_split_terminal,
+        { desc = 'New terminal (horizontal split)' })
+    vim.keymap.set('t', '<C-Space>', '<C-\\><C-n>',
+        { desc = 'Escape terminal mode' })
+    vim.keymap.set({ 'c', 't' }, '<C-j>', '<Down>', { desc = 'Down arrow' })
+    vim.keymap.set({ 'c', 't' }, '<C-k>', '<Up>', { desc = 'Up arrow' })
+    vim.keymap.set('t', '<C-v>', actions.paste_system_clipboard,
+        { desc = 'Paste from system clipboard' })
+    vim.keymap.set('t', '<C-S-v>', '<C-\\><C-n>pi',
+        { desc = 'Paste from default register' })
+
+    -- Tab actions
+    vim.keymap.set('n', leader .. 'r', actions.rename_tab,
+        { desc = 'Rename tab' })
+    vim.keymap.set('n', leader .. 's', actions.open_ssh_picker,
+        { desc = 'Launch [S]SH connection picker' })
+    vim.keymap.set('n', leader .. 'p', actions.set_window_prefix,
+        { desc = 'Set Window [P]refix' })
+    vim.keymap.set('n', leader .. 'q', actions.close_tab,
+        { desc = 'Close tab (exit if last)' })
+    vim.keymap.set('n', leader .. 'Q', actions.force_exit,
+        { desc = 'Forceful exit (ignore unsaved changes)' })
+
+    -- Tab navigation within the current workspace
+    vim.keymap.set({ 'n', 't' }, '<C-h>', actions.previous_tab,
+        { desc = 'Go to previous tab' })
+    vim.keymap.set({ 'n', 't' }, '<C-S-tab>', actions.previous_tab,
+        { desc = 'Go to previous tab' })
+    vim.keymap.set({ 'n', 't' }, '<C-l>', actions.next_tab,
+        { desc = 'Go to next tab' })
+    vim.keymap.set({ 'n', 't' }, '<C-tab>', actions.next_tab,
+        { desc = 'Go to next tab' })
+    for i = 1, 10 do
+      local digit = tostring(i % 10)
+      vim.keymap.set('n', leader .. 'g' .. digit, function()
+        actions.go_to_tab(i)
+      end, { desc = 'Go to tab ' .. i })
+    end
+
+    -- Workspace navigation and tab movement
+    vim.keymap.set({ 'n', 't' }, '<C-,>', actions.previous_workspace,
+        { desc = 'Go to previous workspace' })
+    vim.keymap.set({ 'n', 't' }, '<C-.>', actions.next_workspace,
+        { desc = 'Go to next workspace' })
+    vim.keymap.set({ 'n', 't' }, '<C-`>', actions.last_active_workspace,
+        { desc = 'Go to last active workspace' })
+    vim.keymap.set('n', leader .. 'R', actions.rename_workspace,
+        { desc = 'Rename workspace' })
+
+    local move_workspace_keys = { '!', '@', '#', '$', '%', '^', '&', '*',
+        '(', ')' }
+    for i = 1, 10 do
+      local digit = tostring(i % 10)
+      vim.keymap.set({ 'n', 't' }, '<C-' .. digit .. '>', function()
+        actions.go_to_workspace(i)
+      end, { desc = 'Go to workspace ' .. i })
+      vim.keymap.set({ 'n', 't' }, '<C-' .. move_workspace_keys[i] .. '>',
+          function()
+            actions.move_tab_to_workspace(i)
+          end, { desc = 'Move tab to workspace ' .. i })
+    end
+
+    vim.keymap.set({ 'n', 't' }, '<C-S-h>', actions.move_tab_left,
+        { desc = 'Move tab left' })
+    vim.keymap.set({ 'n', 't' }, '<C-S-l>', actions.move_tab_right,
+        { desc = 'Move tab right' })
+<
+
+require('tabnv').actions also includes start_terminal. Actions that select
+or move to a numbered tab or workspace accept the index as an argument. See
+|tabnv-custom-keymaps| for the full mapping example.
+
+==============================================================================
+7. WORKSPACES                                            *tabnv-workspaces*
+
+Workspaces group related tabs, similar to sessions in tmux but without
+persistence. Each workspace has its own tabs, and <C-h> / <C-l> navigation
+stays within the active workspace.
+
+  - Workspaces are created when you switch to an unused index with <C-1>
+    through <C-0>.
+  - Names default to the current working directory's name and update when it
+    changes. Rename a workspace with <leader>R.
+
+==============================================================================
+8. TABLINE AND STATUSLINE                          *tabnv-tabline-statusline*
+
+The default Lualine setup displays workspaces and tabs in the tabline, while
+the CWD and Git branch are displayed in the statusline. Set
+lualine_enabled = false to disable it and configure your own tabline and
+statusline.
+
+Use these functions to add workspace and tab labels to a custom statusline or
+tabline: >lua
+    require('tabnv.workspace').tabline_workspaces()
+    require('tabnv.workspace').tabline_tabs()
+<
+tabline_workspaces() returns formatted workspace labels.
+tabline_tabs() returns formatted tabs for the active workspace.
+
+==============================================================================
+9. TERMINAL INTEGRATION                          *tabnv-terminal-integration*
+
+  - Window title: combines the optional prefix (<leader>p), active workspace
+    name, and current tab name.
+  - Directory tracking: OSC 7 updates the terminal tab's name and tab-local
+    working directory (tcd).
+  - Command status: shell integration that emits OSC 133 enables a
+    running-command icon and completion notifications.
+  - Agent progress: apps that emit OSC 9;4 progress sequences show an activity
+    icon and trigger a notification when activity ends.
+  - Desktop notifications: enabled by default when Neovim loses focus.
+  - Tab state: terminal mode and cursor position are preserved when switching
+    between windows in a tab.
+
+==============================================================================
+10. SSH PICKER                                          *tabnv-ssh-picker*
+
+The picker reads ~/.ssh/config and ~/.ssh/known_hosts. Open it with
+<leader>s or: >lua
+    require('tabnv').actions.open_ssh_picker()
+<
+
+After choosing a host, choose where to open the connection: the current
+buffer, a new tab, or a horizontal or vertical split.
+
+Reconnect and password handling                         *tabnv-ssh-reconnect*
+
+SSH reconnect and password detection are enabled by default and can be
+configured under ssh.
+
+  - With ssh.auto_reconnect, the SSH session runs in a loop and prompts you
+    to press Enter to reconnect after it ends.
+  - With ssh.password_detection.enabled, tabnv detects SSH password prompts
+    and caches the entered password for reuse. The default Lua patterns are
+    configurable.
+  - :TabnvSshPwdReinject {bufnr} re-arms detection for an SSH terminal
+    buffer (find its number with :ls). This resets the scanned-output limit
+    so the next password prompt can be detected again. The reconnect loop does
+    this automatically before reconnecting through nvim --server RPC.
+
+Password detection only tracks SSH terminal buffers when enabled.
+
+==============================================================================
+11. COMMANDS                                               *tabnv-commands*
+
+:TabnvStart                                                  *:TabnvStart*
+    Start a terminal in the current window.
+
+:TabnvSshPwdReinject {bufnr}                         *:TabnvSshPwdReinject*
+    Re-arm password detection for the specified SSH terminal buffer.
+    See |tabnv-ssh-reconnect|.
+
+==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:

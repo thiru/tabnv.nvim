@@ -62,6 +62,8 @@ This seems to be the case even today.
 
 ## Installation
 
+After installation, run `:help tabnv` inside Neovim for the in-editor manual.
+
 ### vim.pack
 
 ```lua
