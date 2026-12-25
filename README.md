@@ -146,7 +146,7 @@ The configured keymap prefix is `leader`, which defaults to `<leader><leader>` (
 
 | Keymap | Action |
 | --- | --- |
-| `<C-h>` / `<C-l>` | Previous / next tab in the current workspace |
+| `<C-h>` / `<C-S-tab>` (previous), `<C-l>` / `<C-tab>` (next) | Navigate tabs in the current workspace |
 | `<leader>g1`…`<leader>g0` | Go to tab 1–10 in the current workspace |
 | `<C-,>` / `<C-.>` | Previous / next workspace |
 | ``<C-`>`` | Return to the last active workspace |
@@ -196,20 +196,70 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
 
 ### Custom keymaps
 
-Set `default_keymaps_enabled = false` to disable all built-in mappings, then map the public actions or user commands. For example:
+Set `default_keymaps_enabled = false` to disable all built-in mappings. The example below recreates **every default keymap** using the public actions where available. Keep the mappings you want and remove or comment out the rest.
 
 ```lua
-require('tabnv').setup({ default_keymaps_enabled = false })
+local config = require('tabnv').setup({
+  default_keymaps_enabled = false,
+})
 
 local actions = require('tabnv').actions
-vim.keymap.set('n', '<C-t>', actions.new_terminal_tab, { desc = 'New terminal tab' })
-vim.keymap.set({ 'n', 't' }, '<C-l>', actions.next_tab, { desc = 'Next tab' })
-vim.keymap.set('n', '<C-1>', function()
-  actions.go_to_tab(1)
-end, { desc = 'Go to tab 1' })
+local leader = config.leader
+
+-- Terminal mode and editor tabs
+vim.keymap.set({ 'n', 't' }, '<C-t>', actions.new_buffer_tab, { desc = 'New editor (tab)' })
+vim.keymap.set({ 'n', 't' }, '<C-CR>', actions.new_terminal_tab, { desc = 'New terminal (tab)' })
+vim.keymap.set('n', leader .. 't', actions.new_terminal_tab, { desc = 'New terminal (tab)' })
+vim.keymap.set('n', leader .. 'f', actions.new_floating_terminal, { desc = 'New terminal (float)' })
+vim.keymap.set('n', leader .. 'v', actions.new_vertical_split_terminal, { desc = 'New terminal (vertical split)' })
+vim.keymap.set('n', leader .. 'h', actions.new_horizontal_split_terminal, { desc = 'New terminal (horizontal split)' })
+vim.keymap.set('t', '<C-Space>', '<C-\\><C-n>', { desc = 'Escape terminal mode' })
+vim.keymap.set({ 'c', 't' }, '<C-j>', '<Down>', { desc = 'Down arrow' })
+vim.keymap.set({ 'c', 't' }, '<C-k>', '<Up>', { desc = 'Up arrow' })
+vim.keymap.set('t', '<C-v>', actions.paste_system_clipboard, { desc = 'Paste from system clipboard' })
+vim.keymap.set('t', '<C-S-v>', '<C-\\><C-n>pi', { desc = 'Paste from default register' })
+
+-- Tab actions
+vim.keymap.set('n', leader .. 'r', actions.rename_tab, { desc = 'Rename tab' })
+vim.keymap.set('n', leader .. 's', actions.open_ssh_picker, { desc = 'Launch [S]SH connection picker' })
+vim.keymap.set('n', leader .. 'p', actions.set_window_prefix, { desc = 'Set Window [P]refix' })
+vim.keymap.set('n', leader .. 'q', actions.close_tab, { desc = 'Close tab (exit if last)' })
+vim.keymap.set('n', leader .. 'Q', actions.force_exit, { desc = 'Forceful exit (ignore unsaved changes)' })
+
+-- Tab navigation within the current workspace
+vim.keymap.set({ 'n', 't' }, '<C-h>', actions.previous_tab, { desc = 'Go to previous tab' })
+vim.keymap.set({ 'n', 't' }, '<C-S-tab>', actions.previous_tab, { desc = 'Go to previous tab' })
+vim.keymap.set({ 'n', 't' }, '<C-l>', actions.next_tab, { desc = 'Go to next tab' })
+vim.keymap.set({ 'n', 't' }, '<C-tab>', actions.next_tab, { desc = 'Go to next tab' })
+for i = 1, 10 do
+  local digit = tostring(i % 10)
+  vim.keymap.set('n', leader .. 'g' .. digit, function()
+    actions.go_to_tab(i)
+  end, { desc = 'Go to tab ' .. i })
+end
+
+-- Workspace navigation and tab movement
+vim.keymap.set({ 'n', 't' }, '<C-,>', actions.previous_workspace, { desc = 'Go to previous workspace' })
+vim.keymap.set({ 'n', 't' }, '<C-.>', actions.next_workspace, { desc = 'Go to next workspace' })
+vim.keymap.set({ 'n', 't' }, '<C-`>', actions.last_active_workspace, { desc = 'Go to last active workspace' })
+vim.keymap.set('n', leader .. 'R', actions.rename_workspace, { desc = 'Rename workspace' })
+
+local move_workspace_keys = { '!', '@', '#', '$', '%', '^', '&', '*', '(', ')' }
+for i = 1, 10 do
+  local digit = tostring(i % 10)
+  vim.keymap.set({ 'n', 't' }, '<C-' .. digit .. '>', function()
+    actions.go_to_workspace(i)
+  end, { desc = 'Go to workspace ' .. i })
+  vim.keymap.set({ 'n', 't' }, '<C-' .. move_workspace_keys[i] .. '>', function()
+    actions.move_tab_to_workspace(i)
+  end, { desc = 'Move tab to workspace ' .. i })
+end
+
+vim.keymap.set({ 'n', 't' }, '<C-S-h>', actions.move_tab_left, { desc = 'Move tab left' })
+vim.keymap.set({ 'n', 't' }, '<C-S-l>', actions.move_tab_right, { desc = 'Move tab right' })
 ```
 
-`require('tabnv').actions` also includes `new_buffer_tab`, `start_terminal`, `new_floating_terminal`, `new_vertical_split_terminal`, `new_horizontal_split_terminal`, `rename_tab`, `set_window_prefix`, `close_tab`, `force_exit`, `open_ssh_picker`, `previous_tab`, `previous_workspace`, `next_workspace`, `last_active_workspace`, `rename_workspace`, `go_to_tab`, `go_to_workspace`, `move_tab_left`, `move_tab_right`, and `move_tab_to_workspace`. Actions that take an index accept it as an argument.
+`require('tabnv').actions` also includes `start_terminal`. Actions that select or move to a numbered tab or workspace accept the index as an argument.
 
 ## Workspaces
 
