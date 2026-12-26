@@ -11,10 +11,11 @@ Contents                                                    *tabnv-contents*
   5. Configuration ................................ |tabnv-configuration|
   6. Custom keymaps ................................ |tabnv-custom-keymaps|
   7. Workspaces .................................... |tabnv-workspaces|
-  8. Tabline and statusline ................ |tabnv-tabline-statusline|
-  9. Terminal integration ................... |tabnv-terminal-integration|
- 10. SSH picker .................................... |tabnv-ssh-picker|
- 11. Commands ...................................... |tabnv-commands|
+  8. Directory picker .............................. |tabnv-directory-picker|
+  9. Tabline and statusline ................ |tabnv-tabline-statusline|
+ 10. Terminal integration ................... |tabnv-terminal-integration|
+ 11. SSH picker .................................... |tabnv-ssh-picker|
+ 12. Commands ...................................... |tabnv-commands|
 
 ==============================================================================
 1. WHAT, WHY, AND FEATURES                                  *tabnv-what*
@@ -135,6 +136,7 @@ Tabs
 Workspaces and navigation
 
   Keymap                  Action
+  <C-g>                   Open the directory picker
   <C-h> / <C-S-tab>        Previous tab in the current workspace
   <C-l> / <C-tab>          Next tab in the current workspace
   <leader>g1 ... <leader>g0
@@ -152,6 +154,16 @@ Workspaces and navigation
 Pass options to setup() or to your plugin manager. Unspecified options use
 the defaults shown here: >lua
     {
+      directory_picker = {
+        command = function(scope)
+          local cmd = { 'fd', '--follow', '--type', 'directory', '--hidden', '--print0' }
+          if scope.max_depth then
+            vim.list_extend(cmd, { '--max-depth', tostring(scope.max_depth) })
+          end
+          vim.list_extend(cmd, { '.', scope.path })
+          return cmd
+        end,
+      },
       leader = '<leader><leader>',
       default_keymaps_enabled = true,
       lualine_enabled = true,
@@ -177,6 +189,10 @@ the defaults shown here: >lua
     }
 <
 
+  directory_picker.command  Function that receives a search scope and
+                            returns argv for a command that prints absolute
+                            directory paths separated by NUL bytes. The
+                            default command uses fd.
   leader                    Prefix used by most default keymaps.
   default_keymaps_enabled   Whether to define the default keymaps.
   lualine_enabled           Whether to use the default Lualine tabline and
@@ -249,6 +265,8 @@ available. Keep the mappings you want and remove or comment out the rest. >lua
         { desc = 'Forceful exit (ignore unsaved changes)' })
 
     -- Tab navigation within the current workspace
+    vim.keymap.set('n', '<C-g>', actions.change_directory,
+        { desc = 'Change directory' })
     vim.keymap.set({ 'n', 't' }, '<C-h>', actions.previous_tab,
         { desc = 'Go to previous tab' })
     vim.keymap.set({ 'n', 't' }, '<C-S-tab>', actions.previous_tab,
@@ -293,10 +311,6 @@ available. Keep the mappings you want and remove or comment out the rest. >lua
         { desc = 'Move tab right' })
 <
 
-require('tabnv').actions also includes start_terminal. Actions that select
-or move to a numbered tab or workspace accept the index as an argument. See
-|tabnv-custom-keymaps| for the full mapping example.
-
 ==============================================================================
 7. WORKSPACES                                            *tabnv-workspaces*
 
@@ -310,7 +324,38 @@ stays within the active workspace.
     changes. Rename a workspace with <leader>R.
 
 ==============================================================================
-8. TABLINE AND STATUSLINE                          *tabnv-tabline-statusline*
+8. DIRECTORY PICKER                                  *tabnv-directory-picker*
+
+<C-g> opens Neovim's |vim.ui.select| interface to choose a search root (home,
+current directory, or filesystem root), then a directory. The chosen
+directory becomes the current tab's working directory. Home and root searches
+put Git repositories first.
+
+The default directory-listing command uses fd. To use another CLI, override
+|tabnv-configuration| with directory_picker.command. The function receives a
+scope table with path, label, and optional max_depth and prioritize_git
+fields. It must return an argv list; the command's stdout must contain
+absolute directory paths separated by NUL bytes. No shell is used. For
+example, with GNU find: >lua
+    require('tabnv').setup({
+      directory_picker = {
+        command = function(scope)
+          local cmd = { 'find', scope.path }
+          if scope.max_depth then
+            vim.list_extend(cmd, { '-maxdepth', tostring(scope.max_depth) })
+          end
+          vim.list_extend(cmd, { '-type', 'd', '-print0' })
+          return cmd
+        end,
+      },
+    })
+<
+
+The presentation and filtering depend on the configured |vim.ui.select|
+provider. The picker does not depend on mini.pick.
+
+==============================================================================
+9. TABLINE AND STATUSLINE                          *tabnv-tabline-statusline*
 
 The default Lualine setup displays workspaces and tabs in the tabline, while
 the CWD and Git branch are displayed in the statusline. Set
@@ -326,7 +371,7 @@ tabline_workspaces() returns formatted workspace labels.
 tabline_tabs() returns formatted tabs for the active workspace.
 
 ==============================================================================
-9. TERMINAL INTEGRATION                          *tabnv-terminal-integration*
+10. TERMINAL INTEGRATION                         *tabnv-terminal-integration*
 
   - Window title: combines the optional prefix (<leader>p), active workspace
     name, and current tab name.
@@ -341,7 +386,7 @@ tabline_tabs() returns formatted tabs for the active workspace.
     between windows in a tab.
 
 ==============================================================================
-10. SSH PICKER                                          *tabnv-ssh-picker*
+11. SSH PICKER                                          *tabnv-ssh-picker*
 
 The picker reads ~/.ssh/config and ~/.ssh/known_hosts. Open it with
 <leader>s or: >lua
@@ -369,7 +414,7 @@ configured under ssh.
 Password detection only tracks SSH terminal buffers when enabled.
 
 ==============================================================================
-11. COMMANDS                                               *tabnv-commands*
+12. COMMANDS                                               *tabnv-commands*
 
 :TabnvStart                                                  *:TabnvStart*
     Start a terminal in the current window.

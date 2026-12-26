@@ -24,6 +24,7 @@ M.new_tab = core.new_tab
 ---@field close_tab fun()
 ---@field force_exit fun()
 ---@field open_ssh_picker fun()
+---@field change_directory fun()
 ---@field previous_tab fun()
 ---@field next_tab fun()
 ---@field go_to_tab fun(index: number)
@@ -53,6 +54,9 @@ M.actions = {
   open_ssh_picker = function()
     require('tabnv.ssh.picker').picker()
   end,
+  change_directory = function()
+    require('tabnv.directory_picker').open()
+  end,
   previous_tab = workspace.go_to_prev_tab,
   next_tab = workspace.go_to_next_tab,
   go_to_tab = workspace.go_to_tab_by_index,
@@ -74,6 +78,7 @@ M.actions = {
 function M.setup(config)
   local merged_config = vim.tbl_deep_extend('force', default_config, (config or {}))
 
+  require('tabnv.directory_picker').setup(merged_config)
   core.setup(merged_config)
   ssh.setup(merged_config)
 

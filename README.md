@@ -22,6 +22,7 @@ This seems to be the case even today.
 - Workspaces, which are simply a collection of tabs
 - A tab containing a terminal is just a Neovim buffer
 - Track terminal directories, running commands, and agent activity
+- Seemlessly change working dir of tab/workspace
 - OS notifications on process completion and agent activity
 - Connect to SSH hosts from a picker, with optional reconnect and password caching
 - Works equally well on Linux, macOS, and Windows (thanks to Neovide)
@@ -134,7 +135,7 @@ The configured keymap prefix is `leader`, which defaults to `<leader><leader>` (
 | Keymap | Action |
 | --- | --- |
 | `<C-t>` | Open a regular buffer in a new tab |
-| `<C-CR>`, `<leader>t` | Open a terminal in a new tab |
+| `<C-CR>` | Open a terminal in a new tab |
 | `<leader>v` | Open a terminal in a vertical split |
 | `<leader>h` | Open a terminal in a horizontal split |
 | `<leader>f` | Open a centered floating terminal |
@@ -148,7 +149,9 @@ The configured keymap prefix is `leader`, which defaults to `<leader><leader>` (
 
 | Keymap | Action |
 | --- | --- |
-| `<C-h>` / `<C-S-tab>` (previous), `<C-l>` / `<C-tab>` (next) | Navigate tabs in the current workspace |
+| `<C-g>` | Open the directory picker |
+| `<C-h>` / `<C-S-tab>` | Go to previous tab in the current workspace |
+| `<C-l>` / `<C-tab>` | Go to next tab in the current workspace |
 | `<leader>g1`…`<leader>g0` | Go to tab 1–10 in the current workspace |
 | `<C-,>` / `<C-.>` | Previous / next workspace |
 | ``<C-`>`` | Return to the last active workspace |
@@ -229,6 +232,7 @@ vim.keymap.set('n', leader .. 'q', actions.close_tab, { desc = 'Close tab (exit 
 vim.keymap.set('n', leader .. 'Q', actions.force_exit, { desc = 'Forceful exit (ignore unsaved changes)' })
 
 -- Tab navigation within the current workspace
+vim.keymap.set('n', '<C-g>', actions.change_directory, { desc = 'Change directory' })
 vim.keymap.set({ 'n', 't' }, '<C-h>', actions.previous_tab, { desc = 'Go to previous tab' })
 vim.keymap.set({ 'n', 't' }, '<C-S-tab>', actions.previous_tab, { desc = 'Go to previous tab' })
 vim.keymap.set({ 'n', 't' }, '<C-l>', actions.next_tab, { desc = 'Go to next tab' })
@@ -261,14 +265,35 @@ vim.keymap.set({ 'n', 't' }, '<C-S-h>', actions.move_tab_left, { desc = 'Move ta
 vim.keymap.set({ 'n', 't' }, '<C-S-l>', actions.move_tab_right, { desc = 'Move tab right' })
 ```
 
-`require('tabnv').actions` also includes `start_terminal`. Actions that select or move to a numbered tab or workspace accept the index as an argument.
-
 ## Workspaces
 
 Workspaces group related tabs, (similar to sessions in tmux but _without persistence_). Each workspace has its own tabs, and `<C-h>` / `<C-l>` navigation stays within the active workspace.
 
 - Workspaces are created when you switch to an unused index with `<C-1>`…`<C-0>`
 - Names default to the current working directory's name and update when it changes. Rename a workspace with `<leader>R`
+
+## Directory picker
+
+`<C-g>` opens Neovim's `vim.ui.select` interface to choose a search root (home, current directory, or filesystem root), then a directory. The chosen directory becomes the current tab's working directory. Home and root searches put Git repositories first.
+
+The default command is [fd](https://github.com/sharkdp/fd). To use another CLI, override `directory_picker.command` with a function that receives a scope (`path`, optional `max_depth`, `prioritize_git`, and `label`) and returns an argv list. The command must print absolute directory paths separated by NUL bytes; no shell is used. For example, with GNU `find`:
+
+```lua
+require('tabnv').setup({
+  directory_picker = {
+    command = function(scope)
+      local cmd = { 'find', scope.path }
+      if scope.max_depth then
+        vim.list_extend(cmd, { '-maxdepth', tostring(scope.max_depth) })
+      end
+      vim.list_extend(cmd, { '-type', 'd', '-print0' })
+      return cmd
+    end,
+  },
+})
+```
+
+Its presentation and filtering depend on your configured `vim.ui.select` provider.
 
 ## Tabline and Statusline
 

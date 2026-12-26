@@ -6,6 +6,7 @@ tabnv-configuration	tabnv.txt	/*tabnv-configuration*
 tabnv-contents	tabnv.txt	/*tabnv-contents*
 tabnv-custom-keymaps	tabnv.txt	/*tabnv-custom-keymaps*
 tabnv-default-keymaps	tabnv.txt	/*tabnv-default-keymaps*
+tabnv-directory-picker	tabnv.txt	/*tabnv-directory-picker*
 tabnv-installation	tabnv.txt	/*tabnv-installation*
 tabnv-prerequisites	tabnv.txt	/*tabnv-prerequisites*
 tabnv-ssh-picker	tabnv.txt	/*tabnv-ssh-picker*
