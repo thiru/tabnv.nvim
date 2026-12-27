@@ -53,21 +53,25 @@ This seems to be the case even today.
 ## Prerequisites
 
 - Neovim 0.12 or later
+- [scope.nvim](https://github.com/tiagovla/scope.nvim) is highly recommended
+  - it scopes buffers to the tabs where they were created
+  - without it, the buffer list will include buffers from all tabs
 - [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)
   - only required if you want the pre-configured tabline and statusline
   - if you don't want it set `lualine_enabled = false`
-- [Neovide](https://neovide.dev/) is highly recommended as the client
+- [Neovide](https://neovide.dev/) is recommended as the client
+  - there's no need for a full-fledged terminal app (e.g. Kitty) since we're using Neovim's builtin terminal emulator
+  - imo it has the best font rendering and _functional_ animations
   - it works equally well on Linux, macOS and Windows
-  - imo has the best font rendering and _functional_ animations
-  - there's no need for a terminal app since we're using Neovim's terminal emulator
 
 ## Installation
-
-After installation, run `:help tabnv` inside Neovim for the in-editor manual.
 
 ### vim.pack
 
 ```lua
+-- Highly recommended (scopes buffers to their tabs)
+vim.pack.add({ 'https://github.com/tiagovla/scope.nvim' })
+
 -- Not needed if you don't want to use the pre-configured tabline and statusline
 vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
 
@@ -80,9 +84,10 @@ require('tabnv').setup()
 ```lua
 {
   'thiru/tabnv.nvim',
-
-  -- Not needed if you don't want to use the pre-configured tabline and statusline
   dependencies = {
+    -- Highly recommended (scopes buffers to their tabs)
+    'tiagovla/scope.nvim',
+    -- Not needed if you don't want to use the pre-configured tabline and statusline
     'nvim-lualine/lualine.nvim',
   },
   ---@type tabnv.Config

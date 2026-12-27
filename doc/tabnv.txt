@@ -49,29 +49,41 @@ Walkthrough: https://www.youtube.com/watch?v=hSMRw439oWs
 2. PREREQUISITES                                      *tabnv-prerequisites*
 
   - Neovim 0.12 or later.
-  - lualine.nvim is required only for the preconfigured tabline and
-    statusline. If you do not want them, set lualine_enabled = false.
-  - Neovide is highly recommended as the client. It works on Linux, macOS, and
-    Windows, has good font rendering and functional animations, and avoids the
-    need for a separate terminal application.
+  - scope.nvim (https://github.com/tiagovla/scope.nvim) is highly recommended.
+    It scopes buffers to the tabs where they were created. Without it, the
+    buffer list will include buffers from all tabs.
+  - lualine.nvim (https://github.com/nvim-lualine/lualine.nvim) is required
+    only for the preconfigured tabline and statusline. If you do not want
+    them, set lualine_enabled = false.
+  - Neovide (https://neovide.dev/) is recommended as the client. There's no
+    need for a full-fledged terminal app (e.g. Kitty) since we're using
+    Neovim's builtin terminal emulator. IMO it has the best font rendering
+    and functional animations. And it works equally well on Linux, macOS and
+    Windows
 
 ==============================================================================
 3. INSTALLATION                                      *tabnv-installation*
 
 vim.pack
+>lua
+    -- Highly recommended (scopes buffers to their tabs)
+    vim.pack.add({ 'https://github.com/tiagovla/scope.nvim' })
 
-Install Lualine too if you want the preconfigured tabline and statusline: >lua
+    -- Not needed if you don't want to use the pre-configured tabline and statusline
     vim.pack.add({ 'https://github.com/nvim-lualine/lualine.nvim' })
+
     vim.pack.add({ 'https://github.com/thiru/tabnv.nvim' })
     require('tabnv').setup()
 <
 
 lazy.nvim
-
-Lualine is an optional dependency for the preconfigured tabline and statusline: >lua
+>lua
     {
       'thiru/tabnv.nvim',
       dependencies = {
+        -- Highly recommended (scopes buffers to their tabs):
+        'tiagovla/scope.nvim',
+        -- Not needed if you don't want to use the pre-configured tabline and statusline
         'nvim-lualine/lualine.nvim',
       },
       ---@type tabnv.Config
