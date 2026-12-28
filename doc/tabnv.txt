@@ -4,18 +4,18 @@
 
 Contents                                                    *tabnv-contents*
 
-  1. What, why, and features ....................... |tabnv-what|
-  2. Prerequisites ................................. |tabnv-prerequisites|
-  3. Installation ................................. |tabnv-installation|
-  4. Usage and default keymaps ..................... |tabnv-usage|
-  5. Configuration ................................ |tabnv-configuration|
-  6. Custom keymaps ................................ |tabnv-custom-keymaps|
-  7. Workspaces .................................... |tabnv-workspaces|
-  8. Directory picker .............................. |tabnv-directory-picker|
-  9. Tabline and statusline ................ |tabnv-tabline-statusline|
- 10. Terminal integration ................... |tabnv-terminal-integration|
- 11. SSH picker .................................... |tabnv-ssh-picker|
- 12. Commands ...................................... |tabnv-commands|
+  1. What, why, and features ..................... |tabnv-what|
+  2. Prerequisites ............................... |tabnv-prerequisites|
+  3. Installation ................................ |tabnv-installation|
+  4. Usage and default keymaps ................... |tabnv-usage|
+  5. Configuration ............................... |tabnv-configuration|
+  6. Custom keymaps .............................. |tabnv-custom-keymaps|
+  7. Workspaces .................................. |tabnv-workspaces|
+  8. Directory picker ............................ |tabnv-directory-picker|
+  9. Tabline and statusline ...................... |tabnv-tabline-statusline|
+ 10. Terminal integration ........................ |tabnv-terminal-integration|
+ 11. SSH picker .................................. |tabnv-ssh-picker|
+ 12. Commands .................................... |tabnv-commands|
 
 ==============================================================================
 1. WHAT, WHY, AND FEATURES                                  *tabnv-what*
@@ -75,7 +75,6 @@ vim.pack
     vim.pack.add({ 'https://github.com/thiru/tabnv.nvim' })
     require('tabnv').setup()
 <
-
 lazy.nvim
 >lua
     {
@@ -90,7 +89,6 @@ lazy.nvim
       opts = {},
     }
 <
-
 ==============================================================================
 4. USAGE AND DEFAULT KEYMAPS                              *tabnv-usage*
 
@@ -102,15 +100,12 @@ Start Neovim normally, then use:
 
 To start Neovim with an immediate terminal, run: >sh
     nvim +TabnvStart
-<
 
 To run a command automatically when the terminal starts: >sh
     nvim +TabnvStart --cmd 'lua vim.g.tabnv_auto_start_cmd = "htop"'
-<
 
 To start Neovide with an immediate terminal: >sh
     neovide -- +TabnvStart
-<
 
 vim.g.tabnv_auto_start_cmd is sent to the first terminal that opens. Set it
 before plugin setup. When that command finishes, Neovim exits with its status.
@@ -200,7 +195,6 @@ the defaults shown here: >lua
       },
     }
 <
-
   directory_picker.command  Function that receives a search scope and
                             returns argv for a command that prints absolute
                             directory paths separated by NUL bytes. The
@@ -321,7 +315,6 @@ available. Keep the mappings you want and remove or comment out the rest. >lua
         { desc = 'Move tab left' })
     vim.keymap.set({ 'n', 't' }, '<C-S-l>', actions.move_tab_right,
         { desc = 'Move tab right' })
-<
 
 ==============================================================================
 7. WORKSPACES                                            *tabnv-workspaces*
@@ -362,7 +355,6 @@ example, with GNU find: >lua
       },
     })
 <
-
 The presentation and filtering depend on the configured |vim.ui.select|
 provider. The picker does not depend on mini.pick.
 
@@ -404,7 +396,6 @@ The picker reads ~/.ssh/config and ~/.ssh/known_hosts. Open it with
 <leader>s or: >lua
     require('tabnv').actions.open_ssh_picker()
 <
-
 After choosing a host, choose where to open the connection: the current
 buffer, a new tab, or a horizontal or vertical split.
 
