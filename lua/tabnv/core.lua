@@ -146,11 +146,11 @@ function M.create_autocmds()
     group = vim.api.nvim_create_augroup('tabnv_focus', { clear = true }),
   })
 
-  -- NOTE: use these two autocmds to save and restore terminal tab mode & coord
+  -- Save terminal-window state because switching terminal modes can move its cursor.
   vim.api.nvim_create_autocmd('WinLeave', {
     callback = function()
       if u.is_terminal_buf() then
-        u.save_tab_mode_and_coord()
+        u.save_terminal_window_state()
       end
     end,
     group = vim.api.nvim_create_augroup('tabnv_winleave', { clear = true }),
@@ -158,7 +158,7 @@ function M.create_autocmds()
   vim.api.nvim_create_autocmd('WinEnter', {
     callback = function()
       if u.is_terminal_buf() then
-        u.restore_tab_mode_and_coord()
+        u.restore_terminal_window_state()
       end
     end,
     group = vim.api.nvim_create_augroup('tabnv_winenter', { clear = true }),

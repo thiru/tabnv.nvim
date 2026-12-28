@@ -176,19 +176,19 @@ function M.is_empty_tab(tab)
   return #buffers == 1 and buffers[1].name == '' and buffers[1].is_modified == false
 end
 
---- Store the mode this tab is in.
-function M.save_tab_mode_and_coord()
-  local tab = vim.api.nvim_get_current_tabpage()
-  local mode = vim.fn.mode()
-  vim.api.nvim_tabpage_set_var(tab, 'lastmode', mode)
-
-  local coord = vim.api.nvim_win_get_cursor(0)
-  vim.api.nvim_tabpage_set_var(tab, 'lastline', coord[1])
-  vim.api.nvim_tabpage_set_var(tab, 'lastcol', coord[2])
+--- Save terminal mode and cursor position for the current window.
+function M.save_terminal_window_state()
+  local win = vim.api.nvim_get_current_win()
+  local coord = vim.api.nvim_win_get_cursor(win)
+  vim.api.nvim_win_set_var(win, 'tabnv_lastmode', vim.fn.mode())
+  vim.api.nvim_win_set_var(win, 'tabnv_lastline', coord[1])
+  vim.api.nvim_win_set_var(win, 'tabnv_lastcol', coord[2])
 end
 
-function M.restore_tab_mode_and_coord()
-  local get_lastmode_ok, last_mode = pcall(vim.api.nvim_tabpage_get_var, 0, 'lastmode')
+--- Restore terminal mode and, when returning to normal mode, its saved cursor position.
+function M.restore_terminal_window_state()
+  local win = vim.api.nvim_get_current_win()
+  local get_lastmode_ok, last_mode = pcall(vim.api.nvim_win_get_var, win, 'tabnv_lastmode')
 
   -- NOTE: no point in continuing if we don't have a mode stored
   if not get_lastmode_ok then
@@ -206,14 +206,15 @@ function M.restore_tab_mode_and_coord()
       false
     )
 
-    local last_line_ok, last_line = pcall(vim.api.nvim_tabpage_get_var, 0, 'lastline')
-    local last_col_ok, last_col = pcall(vim.api.nvim_tabpage_get_var, 0, 'lastcol')
-    if last_line_ok and last_col_ok then
+    local line_ok, line = pcall(vim.api.nvim_win_get_var, win, 'tabnv_lastline')
+    local col_ok, col = pcall(vim.api.nvim_win_get_var, win, 'tabnv_lastcol')
+    if line_ok and col_ok then
+      local bufnr = vim.api.nvim_win_get_buf(win)
       vim.schedule(function()
-        vim.api.nvim_win_set_cursor(0, { last_line, last_col })
+        if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == bufnr then
+          pcall(vim.api.nvim_win_set_cursor, win, { line, col })
+        end
       end)
-    else
-      vim.notify('tabnv: last coords not found for current tab', vim.log.levels.ERROR)
     end
   end
 end

@@ -317,7 +317,7 @@ Use these functions to add workspace and tab labels to a custom statusline or ta
 - **Agent progress:** apps that emit OSC 9;4 progress sequences show an activity icon and trigger a
   notification when activity ends.
 - **Desktop notifications:** enabled by default when Neovim loses focus.
-- **Tab state:** terminal mode and cursor position are preserved when switching between windows in a tab.
+- **Tab state:** terminal mode and cursor position are restored when returning to a terminal window.
 
 ## SSH picker
 
