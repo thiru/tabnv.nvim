@@ -94,7 +94,7 @@ local function update_terminal_name_from_osc7(ev, lualine)
   end
 end
 
-function M.setup()
+function M.setup(overrides)
   local ok, lualine = pcall(require, 'lualine')
   if not ok then
     vim.notify_once(
@@ -106,7 +106,7 @@ function M.setup()
 
   local workspace = require('tabnv.workspace')
 
-  lualine.setup({
+  local setup_config = {
     options = {
       always_show_tabline = false,
       disabled_filetypes = {
@@ -165,7 +165,9 @@ function M.setup()
         { 'branch', color = 'ErrorMsg' },
       },
     },
-  })
+  }
+
+  lualine.setup(vim.tbl_extend('force', setup_config, overrides or {}))
 
   vim.api.nvim_create_autocmd('TermRequest', {
     group = vim.api.nvim_create_augroup('tabnv_lualine_termrequest_osc7', { clear = true }),

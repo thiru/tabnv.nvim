@@ -181,6 +181,9 @@ Pass options to `setup()` or your plugin manager. See [`lua/tabnv/config.lua`](l
   -- Install nvim-lualine/lualine.nvim separately to enable this
   lualine_enabled = true,
 
+  -- Overrides for the default Lualine setup
+  lualine_config = {},
+
   -- Window-local tweaks applied when terminal buffers open
   terminal_options = {
     hide_cursorline = true,
@@ -303,6 +306,23 @@ Its presentation and filtering depend on your configured `vim.ui.select` provide
 ## Tabline and Statusline
 
 The default Lualine setup displays workspaces and tabs in the tabline, while the CWD and Git branch are displayed in the statusline. Set `lualine_enabled = false` to disable it and configure your own statusline/tabline.
+
+Use `lualine_config` to customize the default Lualine setup. For example, to keep tabnv's tabline but remove its statusline components:
+
+```lua
+require('tabnv').setup({
+  lualine_config = {
+    sections = {
+      lualine_a = {},
+      lualine_b = {},
+      lualine_c = {},
+      lualine_x = {},
+      lualine_y = {},
+      lualine_z = {},
+    },
+  },
+})
+```
 
 Use these functions to add workspace and tab labels to a custom statusline or tabline:
 

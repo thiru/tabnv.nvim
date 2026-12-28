@@ -23,6 +23,7 @@ local M = {}
 ---@field leader string? Most keybinds will be prefixed with this key sequence.
 ---@field default_keymaps_enabled boolean? Whether to define the plugin's default keybinds.
 ---@field lualine_enabled boolean? Whether to enable the default Lualine tabline and statusline. Requires Lualine to be installed separately.
+---@field lualine_config table? Overrides for the default Lualine setup.
 ---@field terminal_options tabnv.TerminalOptions? Window-local terminal option tweaks, applied when terminal buffers open.
 ---@field os_notifications boolean? Enable OS notifications when Neovim is not focused.
 ---@field ssh.auto_reconnect boolean? Automatically prompt to reconnect disconnected sessions
@@ -44,6 +45,7 @@ M.config = {
   leader = '<leader><leader>',
   default_keymaps_enabled = true,
   lualine_enabled = true,
+  lualine_config = {},
   terminal_options = {
     hide_cursorline = true,
     reset_scrolloff = true,

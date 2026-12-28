@@ -83,7 +83,7 @@ function M.setup(config)
   ssh.setup(merged_config)
 
   if merged_config.lualine_enabled then
-    require('tabnv.lualine').setup()
+    require('tabnv.lualine').setup(merged_config.lualine_config)
   end
 
   local auto_start_cmd = vim.g.tabnv_auto_start_cmd

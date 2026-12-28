@@ -174,6 +174,7 @@ the defaults shown here: >lua
       leader = '<leader><leader>',
       default_keymaps_enabled = true,
       lualine_enabled = true,
+      lualine_config = {},
       os_notifications = true,
       terminal_options = {
         hide_cursorline = true,
@@ -204,6 +205,7 @@ the defaults shown here: >lua
   lualine_enabled           Whether to use the default Lualine tabline and
                             statusline. Install nvim-lualine/lualine.nvim
                             separately to enable them.
+  lualine_config            Overrides for the default Lualine setup.
   os_notifications          Whether to send desktop notifications when Neovim
                             loses focus.
   terminal_options          Window-local tweaks applied when terminal buffers
@@ -366,6 +368,21 @@ the CWD and Git branch are displayed in the statusline. Set
 lualine_enabled = false to disable it and configure your own tabline and
 statusline.
 
+Use lualine_config to customize the default Lualine setup. For example, to
+keep tabnv's tabline but remove its statusline components: >lua
+    require('tabnv').setup({
+      lualine_config = {
+        sections = {
+          lualine_a = {},
+          lualine_b = {},
+          lualine_c = {},
+          lualine_x = {},
+          lualine_y = {},
+          lualine_z = {},
+        },
+      },
+    })
+<
 Use these functions to add workspace and tab labels to a custom statusline or
 tabline: >lua
     require('tabnv.workspace').tabline_workspaces()
