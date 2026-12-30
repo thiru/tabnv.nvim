@@ -1,10 +1,10 @@
-*tabnv.txt*  tabnv.nvim - A pure, Neovim-only approach to terminal and project multiplexing
+*tabnv.txt*  tabnv - A pure, Neovim-only approach to terminal and project multiplexing
 
                          *tabnv*
 
 Contents                                                    *tabnv-contents*
 
-  1. What, why, and features ..................... |tabnv-what|
+  1. Rationale and features ...................... |tabnv-what|
   2. Prerequisites ............................... |tabnv-prerequisites|
   3. Installation ................................ |tabnv-installation|
   4. Usage and default keymaps ................... |tabnv-usage|
@@ -18,16 +18,14 @@ Contents                                                    *tabnv-contents*
  12. Commands .................................... |tabnv-commands|
 
 ==============================================================================
-1. WHAT, WHY, AND FEATURES                                  *tabnv-what*
-
-What
+1. RATIONALE AND FEATURES                                  *tabnv-what*
 
 A pure, Neovim-only approach to terminal and project multiplexing.
 
-Why
+Rationale
 
-The project began in early 2024 because no tool could be found that met all
-these criteria. This still seems to be the case:
+I started developing tabnv in early 2024 because I could not find a tool
+that met all these criteria. This still seems to be the case:
 
   - Leverage the full power of Neovim everywhere, even in terminals.
   - Provide project-level grouping (workspaces).
@@ -48,18 +46,25 @@ Walkthrough: https://www.youtube.com/watch?v=hSMRw439oWs
 ==============================================================================
 2. PREREQUISITES                                      *tabnv-prerequisites*
 
+Required
+
   - Neovim 0.12 or later.
-  - scope.nvim (https://github.com/tiagovla/scope.nvim) is highly recommended.
-    It scopes buffers to the tabs where they were created. Without it, the
-    buffer list will include buffers from all tabs.
-  - lualine.nvim (https://github.com/nvim-lualine/lualine.nvim) is required
-    only for the preconfigured tabline and statusline. If you do not want
-    them, set lualine_enabled = false.
-  - Neovide (https://neovide.dev/) is recommended as the client. There's no
-    need for a full-fledged terminal app (e.g. Kitty) since we're using
-    Neovim's builtin terminal emulator. IMO it has the best font rendering
-    and functional animations. And it works equally well on Linux, macOS and
-    Windows
+
+Recommended
+
+  - Neovide (https://neovide.dev/), a GUI client that works equally well on
+    Linux, macOS, and Windows. Since tabnv uses Neovim's builtin terminal
+    emulator, a separate terminal app (e.g. Kitty) is not needed.
+  - lualine.nvim (https://github.com/nvim-lualine/lualine.nvim) provides the
+    preconfigured tabline and statusline.
+  - scope.nvim (https://github.com/tiagovla/scope.nvim) scopes buffers to the
+    tabs where they were created. Without it, buffer lists include buffers
+    across all tabs.
+  - mini.pick (https://nvim-mini.org/mini.nvim/readmes/mini-pick.html)
+    provides a featureful |vim.ui.select| interface, useful because changing
+    directories is a core part of tabnv's workflow.
+  - fd (https://github.com/sharkdp/fd) is a native, fast, cross-platform
+    finder used by the directory picker.
 
 ==============================================================================
 3. INSTALLATION                                      *tabnv-installation*
@@ -358,13 +363,15 @@ example, with GNU find: >lua
     })
 <
 The presentation and filtering depend on the configured |vim.ui.select|
-provider. The picker does not depend on mini.pick.
+provider. mini.pick is recommended for a featureful interface, but the
+picker can use any configured provider.
 
 ==============================================================================
 9. TABLINE AND STATUSLINE                          *tabnv-tabline-statusline*
 
 The default Lualine setup displays workspaces and tabs in the tabline, while
-the CWD and Git branch are displayed in the statusline. Set
+the CWD and Git branch are displayed in the statusline. Workspace labels can
+show ✦ for agent activity or ◉ for a running process in a tab. Set
 lualine_enabled = false to disable it and configure your own tabline and
 statusline.
 

@@ -1,17 +1,16 @@
-# tabnv.nvim
+# tabnv
 
-<div align="center">
+<br/>
+<p align="center">
   <img src="assets/logo.svg" alt="tabnv logo">
-</div>
+</p>
 
-## What
+<p align="center"><strong>A pure, Neovim-only approach to terminal and project multiplexing.</strong></p>
 
-A pure, Neovim-only approach to terminal and project multiplexing.
+## Rationale
 
-## Why
-
-I originally started developing this plugin in early 2024 as I couldn't find a tool that met all of the following criteria.
-This seems to be the case even today.
+I started developing this plugin in early 2024 as I couldn't find a tool that met all of the following criteria.
+This seems to be the case even today:
 
 - Leverage the full power of Neovim _everywhere_ (even in terminals)
 - Project-level grouping (workspaces)
@@ -34,15 +33,15 @@ This seems to be the case even today.
 </div>
 
 - **Workspaces** (top-left)
-  - there are four workspaces in use: 1, 2, 3 and 10
-  - #3 is the active one
+  - four active workspaces: 1, 2, 3 and 10
+  - #3 is the currnet one
     - it's named *tabnv.nvim* which is the name of the CWD
-  - the ✦ in #2 indicates agent activity in some tab in this workspace
-  - the ◉ in #10 indicates a running process in some tab in this workspace
+  - #2 has a ✦ symbol signifying agent activity
+  - #10 has a ◉ symbol signifying a running process
 - **Tabs** (top-right)
-  - there are two tabs open in the active workspace
+  - two tabs open in the current workspace
   - the first tab contains README.md as the active buffer
-  - the second tab contains a terminal and is the active tab
+  - the second tab contains a terminal and is the current tab
 - **CWD** (bottom-left)
   - the CWD (current working directory) is tracked as you change directory in your terminal
   - this way you don't need to include the CWD in your shell prompt
@@ -52,17 +51,26 @@ This seems to be the case even today.
 
 ## Prerequisites
 
-- Neovim 0.12 or later
-- [scope.nvim](https://github.com/tiagovla/scope.nvim) is highly recommended
-  - it scopes buffers to the tabs where they were created
-  - without it, the buffer list will include buffers from all tabs
+### Required
+
+- Neovim 0.12+
+
+### Recommended
+
+- [Neovide](https://neovide.dev/)
+  - GUI client that works equally well on Linux, macOS and Windows
+  - no need for a terminal app (e.g. Kitty) as we're leveraging Neovim's builtin terminal emulator
 - [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim)
-  - only required if you want the pre-configured tabline and statusline
-  - if you don't want it set `lualine_enabled = false`
-- [Neovide](https://neovide.dev/) is recommended as the client
-  - there's no need for a full-fledged terminal app (e.g. Kitty) since we're using Neovim's builtin terminal emulator
-  - imo it has the best font rendering and _functional_ animations
-  - it works equally well on Linux, macOS and Windows
+  - used to provide the pre-configured tabline and statusline
+- [scope.nvim](https://github.com/tiagovla/scope.nvim)
+  - scopes buffers to the tabs where they were created
+  - without it, the buffer lists would include buffers across all tabs
+- [mini.pick](https://nvim-mini.org/mini.nvim/readmes/mini-pick.html)
+  - changing directories is a core aspect of tabnv's workflow
+  - mini.pick provides a featureful interface facilitating this (via `vim.ui.select`)
+- [fd](https://github.com/sharkdp/fd)
+  - native, fast cross-platform file/directory finder
+  - used by the directory picker
 
 ## Installation
 
