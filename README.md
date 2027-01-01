@@ -292,6 +292,8 @@ Workspaces group related tabs, (similar to sessions in tmux but _without persist
 
 `<C-g>` opens Neovim's `vim.ui.select` interface to choose a search root (home, current directory, or filesystem root), then a directory. The chosen directory becomes the current tab's working directory. Home and root searches put Git repositories first.
 
+The public `actions.change_directory(scope, on_choice)` action accepts an optional scope and callback. Use `'cwd'` as the scope to skip the root prompt and search directly under the current tab's working directory, or pass a scope table to search it directly. The callback receives the selected absolute path after the tab's working directory changes.
+
 The default command is [fd](https://github.com/sharkdp/fd). To use another CLI, override `directory_picker.command` with a function that receives a scope (`path`, optional `max_depth`, `prioritize_git`, and `label`) and returns an argv list. The command must print absolute directory paths separated by NUL bytes; no shell is used. For example, with GNU `find`:
 
 ```lua

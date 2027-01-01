@@ -341,7 +341,11 @@ stays within the active workspace.
 <C-g> opens Neovim's |vim.ui.select| interface to choose a search root (home,
 current directory, or filesystem root), then a directory. The chosen
 directory becomes the current tab's working directory. Home and root searches
-put Git repositories first.
+put Git repositories first. The public `actions.change_directory(scope,
+on_choice)` action accepts an optional scope and callback. Use `'cwd'` as the
+scope to skip the root prompt and search directly under the current tab's
+working directory, or pass a scope table to search it directly. The callback
+receives the selected absolute path after the working directory changes.
 
 The default directory-listing command uses fd. To use another CLI, override
 |tabnv-configuration| with directory_picker.command. The function receives a

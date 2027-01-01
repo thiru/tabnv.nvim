@@ -6,7 +6,7 @@ function M.setup(config)
   M.config = config
 end
 
-local function choose_directory(scope)
+local function choose_directory(scope, on_choice)
   local ok, result = pcall(function()
     local command = M.config.directory_picker.command(scope)
     return vim.system(command, { text = true }):wait()
@@ -46,23 +46,27 @@ local function choose_directory(scope)
   }, function(path)
     if path then
       vim.cmd('tcd ' .. vim.fn.fnameescape(path))
+      if on_choice then on_choice(path) end
     end
   end)
 end
 
 --- Choose a search root, then change the current tab's working directory.
-function M.open()
+---@param scope 'cwd'|tabnv.DirectoryPickerScope? Search scope. Use `'cwd'` to skip root selection, or pass a scope table directly.
+---@param on_choice fun(path: string)? Called after a directory is selected.
+function M.open(scope, on_choice)
   local home = vim.fs.normalize(vim.uv.os_homedir() or vim.fn.expand('~'))
   local cwd = vim.fs.normalize(vim.fn.getcwd())
   local root = vim.fs.normalize(vim.fn.fnamemodify('/', ':p'))
+  local cwd_scope = {
+    label = 'CWD (' .. vim.fn.fnamemodify(cwd, ':~') .. ')',
+    path = cwd,
+  }
   local scopes = {
     { label = 'Home (~)', path = home, max_depth = 4, prioritize_git = true },
   }
   if cwd ~= home and cwd ~= root then
-    scopes[#scopes + 1] = {
-      label = 'CWD (' .. vim.fn.fnamemodify(cwd, ':~') .. ')',
-      path = cwd,
-    }
+    scopes[#scopes + 1] = cwd_scope
   end
   if root ~= home then
     scopes[#scopes + 1] = {
@@ -73,6 +77,19 @@ function M.open()
     }
   end
 
+  if scope == 'cwd' then
+    choose_directory(cwd_scope, on_choice)
+    return
+  end
+  if scope ~= nil then
+    if type(scope) ~= 'table' or type(scope.path) ~= 'string' then
+      vim.notify('tabnv: scope must be "cwd" or a directory-picker scope table', vim.log.levels.ERROR)
+      return
+    end
+    choose_directory(scope, on_choice)
+    return
+  end
+
   vim.ui.select(scopes, {
     prompt = 'Search directories under',
     format_item = function(scope)
@@ -80,7 +97,7 @@ function M.open()
     end,
   }, function(scope)
     if scope then
-      choose_directory(scope)
+      choose_directory(scope, on_choice)
     end
   end)
 end
